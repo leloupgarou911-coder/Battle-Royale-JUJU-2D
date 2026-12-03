@@ -74,6 +74,12 @@ try {
     render(); ctx.fill=original; return fills;
   });
   assert.ok(cyberTerrainFills>0,'Park fill should be drawn in NEON mode');
+  const roofDetailStrokes = await page.evaluate(() => {
+    let strokes=0; const original=ctx.stroke.bind(ctx);
+    ctx.stroke=function(...args){if(this.strokeStyle==='rgba(38, 49, 48, 0.48)'||this.strokeStyle==='rgba(38,49,48,.48)')strokes++;return original(...args)};
+    render(); ctx.stroke=original; return strokes;
+  });
+  assert.ok(roofDetailStrokes>=3,'Expected actual roof ridge/hip detail strokes to be rendered: '+roofDetailStrokes);
   await page.evaluate(()=>setMapStyle('street'));
   const streetTerrainFills = await page.evaluate(() => {
     let fills=0; const original=ctx.fill.bind(ctx);
