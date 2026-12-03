@@ -1,0 +1,56 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+const errors = [];
+const fixture = [
+  {type:'way',id:91001,tags:{building:'house','building:levels':'2','roof:shape':'gabled','roof:material':'tile','roof:colour':'#a65f48',colour:'#d6b18b'},geometry:[{lat:35.69700,lon:-0.63091},{lat:35.69700,lon:-0.63082},{lat:35.69708,lon:-0.63082},{lat:35.69708,lon:-0.63091},{lat:35.69700,lon:-0.63091}]},
+  {type:'way',id:91002,tags:{building:'commercial','building:levels':'3','roof:shape':'flat',colour:'#9aa6ad'},geometry:[{lat:35.69700,lon:-0.63075},{lat:35.69700,lon:-0.63066},{lat:35.69709,lon:-0.63066},{lat:35.69709,lon:-0.63075},{lat:35.69700,lon:-0.63075}]},
+  {type:'way',id:91003,tags:{leisure:'park',name:'Visual test park'},geometry:[{lat:35.69716,lon:-0.63097},{lat:35.69716,lon:-0.63062},{lat:35.69734,lon:-0.63062},{lat:35.69734,lon:-0.63097},{lat:35.69716,lon:-0.63097}]},
+  {type:'way',id:91004,tags:{highway:'tertiary',name:'Test Avenue'},geometry:[{lat:35.69694,lon:-0.63105},{lat:35.69694,lon:-0.63055}]},
+  {type:'way',id:91005,tags:{highway:'footway'},geometry:[{lat:35.69718,lon:-0.63090},{lat:35.69729,lon:-0.63068}]},
+  {type:'node',id:91011,lat:35.69720,lon:-0.63088,tags:{natural:'tree',height:'7'}},
+  {type:'node',id:91012,lat:35.69725,lon:-0.63078,tags:{natural:'tree',leaf_type:'broadleaved'}},
+  {type:'node',id:91013,lat:35.69727,lon:-0.63068,tags:{natural:'tree'}},
+  {type:'node',id:91014,lat:35.69703,lon:-0.63096,tags:{amenity:'bench'}},
+  {type:'node',id:91015,lat:35.69704,lon:-0.63061,tags:{amenity:'waste_basket'}},
+  {type:'node',id:91016,lat:35.69712,lon:-0.63060,tags:{highway:'bus_stop'}},
+  {type:'node',id:91017,lat:35.69710,lon:-0.63095,tags:{highway:'street_lamp'}}
+];
+page.on('pageerror', e => errors.push(e.message));
+try {
+  const css = await readFile('node_modules/leaflet/dist/leaflet.css','utf8');
+  const js = await readFile('node_modules/leaflet/dist/leaflet.js','utf8');
+  await page.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', r=>r.fulfill({status:200,contentType:'text/css',body:css}));
+  await page.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', r=>r.fulfill({status:200,contentType:'application/javascript',body:js}));
+  await page.route('https://unpkg.com/globe.gl', r=>r.fulfill({status:200,contentType:'application/javascript',body:`window.Globe=function(){return function(host){const api={globeImageUrl(){return api},backgroundColor(){return api},showAtmosphere(){return api},atmosphereColor(){return api},atmosphereAltitude(){return api},width(){return api},height(){return api},onGlobeClick(fn){window.__earthClick=fn;return api},pointOfView(){return api},pointsData(){return api},pointAltitude(){return api},pointRadius(){return api},pointColor(){return api},labelsData(){return api},labelText(){return api},labelColor(){return api},labelSize(){return api},labelDotRadius(){return api},controls(){return {autoRotate:false,enableZoom:true}}};return api}}`}));
+  await page.route('https://photon.komoot.io/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({features:[{geometry:{coordinates:[-0.6308,35.6971]},properties:{name:'Oran',country:'Algeria'}}]})}));
+  await page.route('https://nominatim.openstreetmap.org/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{lat:'35.6971',lon:'-0.6308',display_name:'Oran, Algeria'}])}));
+  for(const endpoint of ['https://overpass-api.de/**','https://overpass.private.coffee/**','https://maps.mail.ru/osm/tools/overpass/**']) {
+    await page.route(endpoint,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({elements:fixture})}));
+  }
+  await page.route('https://api.open-meteo.com/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({elevation:Array(25).fill(25)})}));
+  await page.route('https://{s}.tile.openstreetmap.org/**',r=>r.abort());
+  await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.L&&document.querySelector('#map.leaflet-container'),null,{timeout:20000});
+  await page.locator('#playBtn').click();
+  await page.locator('#cityModal.open').waitFor({state:'visible'});
+  await page.locator('#cityInput').fill('Oran');
+  await page.locator('#searchCity').click();
+  await page.locator('.city-result').first().waitFor({state:'visible'});
+  await page.locator('.city-result').first().click();
+  await page.waitForFunction(()=>document.querySelector('[data-world-status]')?.textContent.includes('Carte prête'),null,{timeout:20000});
+  await page.waitForTimeout(1000);
+  const counts=await page.evaluate(()=>({buildings:buildingPolys.length,trees:treePoints.length,parks:greenPolys.length,furniture:streetFurniturePoints.length,roads:roadLines.length}));
+  assert.ok(counts.buildings>=2,'Expected at least two buildings: '+JSON.stringify(counts));
+  assert.ok(counts.trees>=3,'Expected multiple trees: '+JSON.stringify(counts));
+  assert.ok(counts.parks>=1,'Expected a park polygon: '+JSON.stringify(counts));
+  assert.ok(counts.furniture>=3,'Expected street furniture: '+JSON.stringify(counts));
+  assert.ok(counts.roads>=2,'Expected roads and paths: '+JSON.stringify(counts));
+  assert.deepEqual(errors,[],'Browser errors: '+errors.join(' | '));
+  await page.screenshot({path:'juju-world-visual-check.png',fullPage:false});
+  console.log('VISUAL FIXTURE COUNTS:',JSON.stringify(counts));
+  console.log('PASS: isolated renderer visual fixture');
+} finally { await browser.close(); }
