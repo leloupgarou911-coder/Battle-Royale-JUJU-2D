@@ -1,10 +1,9 @@
 /* JUJU WORLD — geographic 2D world prototype using OpenStreetMap and elevation data. */
 const map=L.map('map',{zoomControl:false,worldCopyJump:true,preferCanvas:true}).setView([35.6971,-0.6308],17);window.__jujuMap=map;
 const streetLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
-const voyagerLayer=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'});
 const terrainLayer=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap (CC-BY-SA)'});
 let mapStyle='street';streetLayer.addTo(map);
-function setMapStyle(style){[streetLayer,voyagerLayer,terrainLayer].forEach(layer=>{if(map.hasLayer(layer))map.removeLayer(layer)});mapStyle=style==='satellite'?'street':style;({street:voyagerLayer,terrain:terrainLayer,cyber:voyagerLayer})[mapStyle].addTo(map);document.body.classList.toggle('cyber-map',mapStyle==='cyber');const b=document.getElementById('mapStyle');if(b)b.textContent=({street:'CARTE',terrain:'RELIEF',cyber:'NEON'})[mapStyle]||'CARTE';}
+function setMapStyle(style){[streetLayer,terrainLayer].forEach(layer=>{if(map.hasLayer(layer))map.removeLayer(layer)});mapStyle=style==='satellite'?'street':style;({street:streetLayer,terrain:terrainLayer,cyber:streetLayer})[mapStyle].addTo(map);document.body.classList.toggle('cyber-map',mapStyle==='cyber');const b=document.getElementById('mapStyle');if(b)b.textContent=({street:'CARTE',terrain:'RELIEF',cyber:'NEON'})[mapStyle]||'CARTE';}
 function cycleMapStyle(){const order=['cyber','street','terrain'];setMapStyle(order[(order.indexOf(mapStyle)+1)%order.length]);}
 
 const zoomControl=L.control.zoom({position:'bottomright'}).addTo(map);
