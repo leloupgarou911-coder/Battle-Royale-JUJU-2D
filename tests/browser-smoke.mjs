@@ -47,7 +47,7 @@ await page.route('https://{s}.tile.openstreetmap.org/**', route => route.abort()
 
 try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  try { await page.waitForFunction(() => window.L && document.querySelector('#map .leaflet-container'), null, { timeout: 20000 }); } catch (error) { throw new Error('Leaflet/game initialization timed out. Page errors: ' + pageErrors.join(' | ') + '. ' + error.message); }
+  try { await page.waitForFunction(() => window.L && document.querySelector('#map.leaflet-container'), null, { timeout: 20000 }); } catch (error) { throw new Error('Leaflet/game initialization timed out. Page errors: ' + pageErrors.join(' | ') + '. ' + error.message); }
   assert.match(await page.locator('#prototypeDisclosure').textContent(), /Prototype solo.*Bots simulés.*2D isométrique/);
   // Language toggle must translate real interface content, not merely relabel itself.
   await page.setViewportSize({ width: 390, height: 500 });
