@@ -160,9 +160,9 @@ function drawInterior(){
  ctx.fillStyle='#d7e9f4';ctx.fillText('Escalier : zone en bas à droite du plan',20,innerHeight-44);
 }function drawUrbanDetails(){
  const bounds=map.getBounds();ctx.save();
- for(const poly of parkingPolys){if(!geometryVisible(poly,bounds))continue;const pts=poly.map(v=>project(L.latLng(v[0],v[1])));ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle='rgba(39,54,62,.72)';ctx.fill();ctx.strokeStyle='rgba(226,235,231,.55)';ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([])}
+ for(const poly of parkingPolys){if(!geometryVisible(poly,bounds))continue;const pts=poly.map(v=>project(L.latLng(v[0],v[1])));ctx.save();ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle='rgba(39,54,62,.72)';ctx.fill();ctx.strokeStyle='rgba(226,235,231,.72)';ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);const minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x)),minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y));ctx.clip();ctx.strokeStyle='rgba(242,239,218,.72)';ctx.lineWidth=1.4;for(let x=minX+12;x<maxX-4;x+=18){ctx.beginPath();ctx.moveTo(x,minY+4);ctx.lineTo(x,maxY-4);ctx.stroke()}ctx.restore()}
  // Paths and park details make mapped green areas feel designed rather than flat fills.
- for(const line of sidewalkLines){if(line.length<2||!geometryVisible(line,bounds))continue;const pts=line.map(v=>project(L.latLng(v[0],v[1])));ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.strokeStyle='rgba(244,231,192,.9)';ctx.lineWidth=2.5;ctx.stroke()}
+ for(const line of sidewalkLines){if(line.length<2||!geometryVisible(line,bounds))continue;const pts=line.map(v=>project(L.latLng(v[0],v[1])));ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.strokeStyle='rgba(91,91,76,.38)';ctx.lineWidth=4.4;ctx.stroke();ctx.strokeStyle='rgba(244,231,192,.94)';ctx.lineWidth=2.6;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=.7;ctx.setLineDash([2,7]);ctx.stroke();ctx.setLineDash([])}
  for(const poly of greenPolys){if(!geometryVisible(poly,bounds))continue;const pts=poly.map(v=>project(L.latLng(v[0],v[1])));const minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x)),minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y));ctx.save();ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.clip();ctx.strokeStyle='rgba(232,240,203,.28)';ctx.lineWidth=1.2;for(let x=minX+12;x<maxX;x+=34){ctx.beginPath();ctx.moveTo(x,minY);ctx.lineTo(x,maxY);ctx.stroke()}ctx.restore()}
  for(const p of crossingPoints){if(!bounds.contains(L.latLng(p[0],p[1])))continue;const q=project(L.latLng(p[0],p[1]));ctx.save();ctx.translate(q.x,q.y);ctx.fillStyle='rgba(250,250,235,.88)';for(let k=-2;k<=2;k++)ctx.fillRect(k*5-1,-7,2,14);ctx.restore()}
  for(const tree of treePoints){
@@ -288,7 +288,7 @@ document.getElementById('closeEarthPicker').addEventListener('click',()=>documen
 document.getElementById('confirmEarthLocation').addEventListener('click',()=>{if(!earthSelected)return;const p=earthSelected;document.getElementById('earthPicker').classList.remove('open');startCity(p.lat,p.lng,p.place?.display||'Position choisie sur le globe')});
 map.on('click',e=>{if(!choosingStartLocation)return;choosingStartLocation=false;startCity(e.latlng.lat,e.latlng.lng,'Position choisie sur la carte')});
 window.addEventListener('resize',()=>{if(earthGlobeInstance&&document.getElementById('earthPicker').classList.contains('open')){const host=document.getElementById('earthGlobe');earthGlobeInstance.width(host.clientWidth).height(host.clientHeight)}});
-const SAVE_LIBRARY_KEY='juju-world-saves-v2';
+const SAVE_LIBRARY_KEY='juju-world-saves-v2';let activeSaveSlot=0;
 function captureGameSnapshot(){
  return {version:1,savedAt:new Date().toISOString(),player:{lat:player.lat,lng:player.lng},zoneCenter:{lat:zoneCenter.lat,lng:zoneCenter.lng},bots:bots.map(b=>({lat:b.pos.lat,lng:b.pos.lng})),loot:loot.map(o=>({lat:o.pos.lat,lng:o.pos.lng,type:o.type||'bandage'})),health,inventory,eliminations,zoneRadius,countdown,equipment,selectedSlot,waypoint:waypoint?{lat:waypoint.lat,lng:waypoint.lng}:null};
 }
@@ -332,7 +332,7 @@ function applyGameSnapshot(s){
  requestAnimationFrame(()=>{if(document.body.classList.contains('game-active')){loadWorld();loadElevation()}});
  gameEnded=false;render();scheduleGameLoop();showHomeNotice('Sauvegarde chargée.');
 }
-function loadSaveSlot(index){const slots=readSaveSlots(),data=slots[index]?.data;if(!data){document.getElementById('saveLibraryFeedback').textContent='Cet emplacement est vide.';return}try{applyGameSnapshot(data);document.getElementById('saveLibraryModal').classList.remove('open')}catch{document.getElementById('saveLibraryFeedback').textContent='Sauvegarde illisible ou incompatible.'}}
+function loadSaveSlot(index){const slots=readSaveSlots(),data=slots[index]?.data;if(!data){document.getElementById('saveLibraryFeedback').textContent='Cet emplacement est vide.';return}try{activeSaveSlot=index;applyGameSnapshot(data);document.getElementById('saveLibraryModal').classList.remove('open')}catch{document.getElementById('saveLibraryFeedback').textContent='Sauvegarde illisible ou incompatible.'}}
 function loadLocalGame(){openSaveLibrary()}
 document.getElementById('manageSavesBtn').addEventListener('click',openSaveLibrary);
 document.getElementById('closeSaveLibrary').addEventListener('click',()=>document.getElementById('saveLibraryModal').classList.remove('open'));
@@ -362,7 +362,7 @@ document.getElementById('saveSettings').addEventListener('click',()=>{movementLa
 document.getElementById('saveGameBtn').addEventListener('click',saveLocalGame);
 setInterval(()=>{
  if(!document.body.classList.contains('game-active')||readLocalStorage('juju-autosave')==='false')return;
- const slots=readSaveSlots();let index=slots.findIndex(slot=>slot.data);if(index<0)index=0;
+ const slots=readSaveSlots();let index=Math.max(0,Math.min(slots.length-1,activeSaveSlot));
  const data=captureGameSnapshot();slots[index].data=data;slots[index].savedAt=data.savedAt;
  writeSaveSlots(slots);writeLocalStorage('juju-world-save-v1',JSON.stringify(data));
 },5000);
