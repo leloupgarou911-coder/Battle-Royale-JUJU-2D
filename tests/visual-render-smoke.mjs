@@ -18,6 +18,19 @@ const fixture = [
   {type:'node',id:91015,lat:35.69704,lon:-0.63061,tags:{amenity:'waste_basket'}},
   {type:'node',id:91016,lat:35.69712,lon:-0.63060,tags:{highway:'bus_stop'}},
   {type:'node',id:91017,lat:35.69710,lon:-0.63095,tags:{highway:'street_lamp'}}
+
+  // Dense-neighbourhood fixtures: varied footprints, roof profiles and facade types.
+  {type:'way',id:91006,tags:{building:'residential','building:levels':'4','roof:shape':'gabled','roof:material':'tile',colour:'#c08b69'},geometry:[[35.69684,-0.63125],[35.69684,-0.63112],[35.69696,-0.63112],[35.69696,-0.63125],[35.69684,-0.63125]].map(([lat,lon])=>({lat,lon}))},
+  {type:'way',id:91007,tags:{building:'commercial','building:levels':'2','roof:shape':'flat','building:material':'brick'},geometry:[[35.69702,-0.63125],[35.69702,-0.63112],[35.69714,-0.63112],[35.69714,-0.63125],[35.69702,-0.63125]].map(([lat,lon])=>({lat,lon}))},
+  {type:'way',id:91008,tags:{building:'industrial','building:levels':'1','roof:shape':'shed','roof:material':'metal'},geometry:[[35.69720,-0.63125],[35.69720,-0.63112],[35.69732,-0.63112],[35.69732,-0.63125],[35.69720,-0.63125]].map(([lat,lon])=>({lat,lon}))},
+  {type:'way',id:91009,tags:{building:'house','building:levels':'3','roof:shape':'hipped','roof:material':'slate',colour:'#b78d73'},geometry:[[35.69684,-0.63048],[35.69684,-0.63035],[35.69696,-0.63035],[35.69696,-0.63048],[35.69684,-0.63048]].map(([lat,lon])=>({lat,lon}))},
+  {type:'way',id:91010,tags:{building:'office','building:levels':'5','roof:shape':'flat','building:material':'concrete'},geometry:[[35.69702,-0.63048],[35.69702,-0.63035],[35.69714,-0.63035],[35.69714,-0.63048],[35.69702,-0.63048]].map(([lat,lon])=>({lat,lon}))},
+  {type:'way',id:91018,tags:{building:'detached','building:levels':'2','roof:shape':'pyramidal','roof:material':'thatch'},geometry:[[35.69720,-0.63048],[35.69720,-0.63035],[35.69732,-0.63035],[35.69732,-0.63048],[35.69720,-0.63048]].map(([lat,lon])=>({lat,lon}))},
+  {type:'node',id:91020,lat:35.69690,lon:-0.63102,tags:{natural:'tree',height:'9'}},
+  {type:'node',id:91021,lat:35.69708,lon:-0.63102,tags:{natural:'tree',leaf_type:'needleleaved'}},
+  {type:'node',id:91022,lat:35.69728,lon:-0.63102,tags:{natural:'tree'}},
+  {type:'node',id:91023,lat:35.69690,lon:-0.63054,tags:{natural:'tree'}},
+  {type:'node',id:91024,lat:35.69728,lon:-0.63054,tags:{natural:'tree',height:'6'}},
 ];
 page.on('pageerror', e => errors.push(e.message));
 try {
@@ -47,8 +60,8 @@ try {
   assert.ok(neonTiles.some(url=>url.includes('tile.openstreetmap.org')),'NEON must use a cartographic basemap');
   assert.ok(neonTiles.every(url=>!url.includes('World_Imagery')),'NEON must not use satellite imagery');
   const counts=await page.evaluate(()=>({buildings:buildingPolys.length,trees:treePoints.length,parks:greenPolys.length,furniture:streetFurniturePoints.length,roads:roadLines.length}));
-  assert.ok(counts.buildings>=2,'Expected at least two buildings: '+JSON.stringify(counts));
-  assert.ok(counts.trees>=3,'Expected multiple trees: '+JSON.stringify(counts));
+  assert.ok(counts.buildings>=8,'Expected dense neighbourhood with at least eight buildings: '+JSON.stringify(counts));
+  assert.ok(counts.trees>=8,'Expected a tree cluster: '+JSON.stringify(counts));
   assert.ok(counts.parks>=1,'Expected a park polygon: '+JSON.stringify(counts));
   assert.ok(counts.furniture>=3,'Expected street furniture: '+JSON.stringify(counts));
   assert.ok(counts.roads>=2,'Expected roads and paths: '+JSON.stringify(counts));
