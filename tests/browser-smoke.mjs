@@ -75,6 +75,8 @@ try {
   // The globe selector includes search and reverse-geocoded place details.
   await page.locator('#pickMapLocation').click();
   await page.locator('#earthPicker.open').waitFor({state:'visible'});
+  // The globe library loads asynchronously after the picker opens; wait until its click handler is attached.
+  await page.waitForFunction(() => typeof window.__earthClick === 'function', null, { timeout: 10000 });
   await page.evaluate(()=>window.__earthClick({lat:36.7525,lng:3.042}));
   assert.equal(await page.locator('#confirmEarthLocation').isEnabled(),true);
   assert.match(await page.locator('#earthCoordinates').textContent(),/36.7525.*3.0420/);
