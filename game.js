@@ -60,7 +60,7 @@ function drawBuilding(poly,index){
   const sideShade=i%2?0.82:1;ctx.fillStyle=facade;ctx.globalAlpha=sideShade;ctx.strokeStyle='#26383c';ctx.lineWidth=1;ctx.fill();ctx.stroke();ctx.globalAlpha=1;
   const edgeLen=Math.hypot(q.x-p.x,q.y-p.y),windowCount=Math.min(6,Math.floor(edgeLen/12));
   if(windowCount>0&&floors>1){for(let w=0;w<windowCount;w++)for(let f=0;f<Math.min(5,floors);f++){const t=(w+1)/(windowCount+1),rise=(f+1)/(Math.min(5,floors)+1),wx=p.x+(q.x-p.x)*t+dx*rise,wy=p.y+(q.y-p.y)*t+dy*rise;ctx.fillStyle=mapStyle==='cyber'?'rgba(75,239,255,.95)':(variant%2?'rgba(242,208,139,.82)':'rgba(190,224,229,.78)');ctx.fillRect(wx-1.8,wy-2.4,3.6,4.8);ctx.strokeStyle='rgba(30,45,49,.48)';ctx.lineWidth=.65;ctx.strokeRect(wx-1.8,wy-2.4,3.6,4.8);}}
-  // A visible ground-floor entrance is placed on the longest street-facing edge.
+  // A procedural ground-floor entrance is placed on the longest facade edge (street orientation is not available in OSM data).
   if(i===entranceEdge&&edgeLen>10){const t=.5,wx=p.x+(q.x-p.x)*t+dx*.12,wy=p.y+(q.y-p.y)*t+dy*.12,doorW=Math.max(3,Math.min(6,edgeLen*.13)),doorH=Math.max(6,Math.min(11,h*.48));ctx.fillStyle='rgba(22,30,32,.55)';ctx.fillRect(wx-doorW/2-1,wy-doorH+2,doorW+2,doorH+2);ctx.fillStyle=variant%2?'#654b3c':'#795b43';ctx.fillRect(wx-doorW/2,wy-doorH,doorW,doorH);ctx.strokeStyle='#d4c3a1';ctx.lineWidth=.8;ctx.strokeRect(wx-doorW/2,wy-doorH,doorW,doorH);ctx.fillStyle='#e6c77c';ctx.beginPath();ctx.arc(wx+doorW*.28,wy-doorH*.45,.8,0,Math.PI*2);ctx.fill();ctx.fillStyle=mapStyle==='cyber'?'#43d9dc':'#c6b28c';ctx.fillRect(wx-doorW*.72,wy-doorH-1,doorW*1.44,1.5);}
  }
  const top=pts.map(p=>({x:p.x+dx,y:p.y+dy}));ctx.beginPath();top.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
