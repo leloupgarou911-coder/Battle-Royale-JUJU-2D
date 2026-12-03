@@ -80,6 +80,12 @@ try {
     render(); ctx.stroke=original; return strokes;
   });
   assert.ok(roofDetailStrokes>=3,'Expected actual roof ridge/hip detail strokes to be rendered: '+roofDetailStrokes);
+  const renderedEntrances = await page.evaluate(() => {
+    let doors=0; const original=ctx.fillRect.bind(ctx);
+    ctx.fillRect=function(x,y,w,h,...args){if(w>=3&&w<=6&&h>=6&&h<=11)doors++;return original(x,y,w,h,...args)};
+    render(); ctx.fillRect=original; return doors;
+  });
+  assert.ok(renderedEntrances>=8,'Expected a visible procedural entrance on each test building: '+renderedEntrances);
   const treeCanopyDetails = await page.evaluate(() => {
     let arcs=0; const original=ctx.arc.bind(ctx);
     ctx.arc=function(...args){arcs++;return original(...args)};
