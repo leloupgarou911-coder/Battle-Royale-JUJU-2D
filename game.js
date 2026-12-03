@@ -360,6 +360,12 @@ document.getElementById('settingsBtn').addEventListener('click',()=>settingsModa
 document.getElementById('closeSettings').addEventListener('click',()=>settingsModal.classList.remove('open'));
 document.getElementById('saveSettings').addEventListener('click',()=>{movementLayout=layoutSelect.value;const saved=writeLocalStorage('juju-movement-layout',movementLayout);settingsModal.classList.remove('open');showHomeNotice(saved?'Paramètres enregistrés.':'Stockage indisponible : paramètres non enregistrés.')});
 document.getElementById('saveGameBtn').addEventListener('click',saveLocalGame);
+setInterval(()=>{
+ if(!document.body.classList.contains('game-active')||readLocalStorage('juju-autosave')==='false')return;
+ const slots=readSaveSlots();let index=slots.findIndex(slot=>slot.data);if(index<0)index=0;
+ const data=captureGameSnapshot();slots[index].data=data;slots[index].savedAt=data.savedAt;
+ writeSaveSlots(slots);writeLocalStorage('juju-world-save-v1',JSON.stringify(data));
+},5000);
 document.getElementById('autoSaveToggle').checked=readLocalStorage('juju-autosave')!=='false';
 document.getElementById('autoSaveToggle').addEventListener('change',e=>{if(!writeLocalStorage('juju-autosave',String(e.target.checked)))showHomeNotice('Stockage indisponible : préférence non enregistrée.')});
 window.addEventListener('beforeunload',()=>{if(readLocalStorage('juju-autosave')!=='false'&&document.body.classList.contains('game-active')){const snapshot={version:1,savedAt:new Date().toISOString(),player:{lat:player.lat,lng:player.lng},zoneCenter:{lat:zoneCenter.lat,lng:zoneCenter.lng},bots:bots.map(b=>({lat:b.pos.lat,lng:b.pos.lng})),loot:loot.map(o=>({lat:o.pos.lat,lng:o.pos.lng,type:o.type||'bandage'})),health,inventory,eliminations,zoneRadius,countdown,equipment,selectedSlot,waypoint:waypoint?{lat:waypoint.lat,lng:waypoint.lng}:null};try{localStorage.setItem('juju-world-save-v1',JSON.stringify(snapshot))}catch{}}});
