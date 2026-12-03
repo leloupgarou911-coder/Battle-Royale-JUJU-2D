@@ -8,6 +8,9 @@ let overpassMode = 'normal';
 let citySearchMode = 'normal';
 const overpassCalls = [];
 page.on('pageerror', error => pageErrors.push(error.message));
+// Serve the pinned Leaflet package locally so CI does not depend on external CDN availability.
+await page.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', route => route.continue({url:'http://127.0.0.1:4173/node_modules/leaflet/dist/leaflet.css'}));
+await page.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', route => route.continue({url:'http://127.0.0.1:4173/node_modules/leaflet/dist/leaflet.js'}));
 
 await page.route('https://unpkg.com/globe.gl', route => route.fulfill({status:200,contentType:'application/javascript',body:`window.Globe=function(){return function(host){const api={globeImageUrl(){return api},backgroundColor(){return api},showAtmosphere(){return api},atmosphereColor(){return api},atmosphereAltitude(){return api},width(){return api},height(){return api},onGlobeClick(fn){window.__earthClick=fn;return api},pointOfView(){return api},pointsData(){return api},pointAltitude(){return api},pointRadius(){return api},pointColor(){return api},labelsData(){return api},labelText(){return api},labelColor(){return api},labelSize(){return api},labelDotRadius(){return api},controls(){return {autoRotate:false,enableZoom:true}}};return api}}`}));
 await page.route('https://photon.komoot.io/**', route => citySearchMode === 'slow' ? route.fulfill({status:503,contentType:'application/json',body:'{}'}) : route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({features:[{geometry:{coordinates:[-0.6308,35.6971]},properties:{name:'Oran',country:'Algeria'}}]})}));
@@ -41,7 +44,7 @@ await page.route('https://{s}.tile.openstreetmap.org/**', route => route.abort()
 
 try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.L && document.querySelector('#map .leaflet-container'), null, { timeout: 20000 });
+  try { await page.waitForFunction(() => window.L && document.querySelector('#map .leaflet-container'), null, { timeout: 20000 }); } catch (error) { throw new Error('Leaflet/game initialization timed out. Page errors: ' + pageErrors.join(' | ') + '. ' + error.message); }
   assert.match(await page.locator('#prototypeDisclosure').textContent(), /Prototype solo.*Bots simulés.*2D isométrique/);
   // Language toggle must translate real interface content, not merely relabel itself.
   await page.setViewportSize({ width: 390, height: 500 });
