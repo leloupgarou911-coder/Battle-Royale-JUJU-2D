@@ -80,6 +80,12 @@ try {
     render(); ctx.stroke=original; return strokes;
   });
   assert.ok(roofDetailStrokes>=3,'Expected actual roof ridge/hip detail strokes to be rendered: '+roofDetailStrokes);
+  const treeCanopyDetails = await page.evaluate(() => {
+    let arcs=0; const original=ctx.arc.bind(ctx);
+    ctx.arc=function(...args){arcs++;return original(...args)};
+    drawUrbanDetails(); ctx.arc=original; return arcs;
+  });
+  assert.ok(treeCanopyDetails>=16,'Expected layered canopy and highlight details for the mapped tree cluster: '+treeCanopyDetails);
   await page.evaluate(()=>setMapStyle('street'));
   const streetTerrainFills = await page.evaluate(() => {
     let fills=0; const original=ctx.fill.bind(ctx);
