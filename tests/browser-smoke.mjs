@@ -8,6 +8,20 @@ const pageErrors = [];
 let overpassMode = 'normal';
 let citySearchMode = 'normal';
 const overpassCalls = [];
+const visualFixture = [
+  {type:'way',id:91001,tags:{building:'house','building:levels':'2','roof:shape':'gabled','roof:material':'tile','roof:colour':'#a65f48',colour:'#d6b18b'},geometry:[{lat:35.69700,lon:-0.63091},{lat:35.69700,lon:-0.63082},{lat:35.69708,lon:-0.63082},{lat:35.69708,lon:-0.63091},{lat:35.69700,lon:-0.63091}]},
+  {type:'way',id:91002,tags:{building:'commercial','building:levels':'3','roof:shape':'flat',colour:'#9aa6ad'},geometry:[{lat:35.69700,lon:-0.63075},{lat:35.69700,lon:-0.63066},{lat:35.69709,lon:-0.63066},{lat:35.69709,lon:-0.63075},{lat:35.69700,lon:-0.63075}]},
+  {type:'way',id:91003,tags:{leisure:'park',name:'Visual test park'},geometry:[{lat:35.69716,lon:-0.63097},{lat:35.69716,lon:-0.63062},{lat:35.69734,lon:-0.63062},{lat:35.69734,lon:-0.63097},{lat:35.69716,lon:-0.63097}]},
+  {type:'way',id:91004,tags:{highway:'tertiary',name:'Test Avenue'},geometry:[{lat:35.69694,lon:-0.63105},{lat:35.69694,lon:-0.63055}]},
+  {type:'way',id:91005,tags:{highway:'footway'},geometry:[{lat:35.69718,lon:-0.63090},{lat:35.69729,lon:-0.63068}]},
+  {type:'node',id:91011,lat:35.69720,lon:-0.63088,tags:{natural:'tree',height:'7'}},
+  {type:'node',id:91012,lat:35.69725,lon:-0.63078,tags:{natural:'tree',leaf_type:'broadleaved'}},
+  {type:'node',id:91013,lat:35.69727,lon:-0.63068,tags:{natural:'tree'}},
+  {type:'node',id:91014,lat:35.69703,lon:-0.63096,tags:{amenity:'bench'}},
+  {type:'node',id:91015,lat:35.69704,lon:-0.63061,tags:{amenity:'waste_basket'}},
+  {type:'node',id:91016,lat:35.69712,lon:-0.63060,tags:{highway:'bus_stop'}},
+  {type:'node',id:91017,lat:35.69710,lon:-0.63095,tags:{highway:'street_lamp'}}
+];
 page.on('pageerror', error => pageErrors.push(error.message));
 // Serve Leaflet from the installed package; avoid cross-protocol URL rewrites in Playwright.
 const leafletCss = await readFile('node_modules/leaflet/dist/leaflet.css', 'utf8');
@@ -35,7 +49,7 @@ for (const endpoint of ['https://overpass-api.de/**','https://overpass.private.c
       await route.fulfill({ status: 503, contentType: 'text/plain', body: 'Temporary test outage' });
       return;
     }
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ elements: overpassMode === 'visual-fixture' ? visualFixture : [] }) });
   });
 }
 await page.route('https://api.open-meteo.com/**', route => route.fulfill({
@@ -226,6 +240,30 @@ try {
   overpassMode = 'normal';
   await retry.click();
   await page.waitForFunction(() => document.querySelector('[data-world-status]')?.textContent.includes('Carte prête'), null, { timeout: 15000 });
+
+  // Visual fixture: exercise the real renderer with representative mapped features.
+  overpassMode = 'visual-fixture';
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#playBtn').click();
+  await page.locator('#cityInput').fill('Oran');
+  await page.locator('#searchCity').click();
+  await page.locator('.city-result').first().click();
+  await page.waitForFunction(() => document.querySelector('[data-world-status]')?.textContent.includes('Carte prête'), null, { timeout: 15000 });
+  await page.waitForTimeout(800);
+  const visualCounts = await page.evaluate(() => ({
+    buildings: buildingPolys.length,
+    trees: treePoints.length,
+    parks: greenPolys.length,
+    furniture: streetFurniturePoints.length,
+    roads: roadLines.length
+  }));
+  assert.ok(visualCounts.buildings >= 2, 'Visual fixture should render multiple building footprints');
+  assert.ok(visualCounts.trees >= 3, 'Visual fixture should render several trees');
+  assert.ok(visualCounts.parks >= 1, 'Visual fixture should render a park');
+  assert.ok(visualCounts.furniture >= 3, 'Visual fixture should render street furniture');
+  assert.ok(visualCounts.roads >= 2, 'Visual fixture should render roads and paths');
+  await page.screenshot({ path: 'juju-world-visual-check.png', fullPage: false });
+  console.log('VISUAL FIXTURE COUNTS:', JSON.stringify(visualCounts));
 
   assert.deepEqual(pageErrors, [], `Unexpected browser errors: ${pageErrors.join('; ')}`);
   console.log('PASS: start flow, map/elevation, save restore, mobile controls, Overpass fallback, network failure and retry, browser console');
