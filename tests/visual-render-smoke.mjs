@@ -43,6 +43,9 @@ try {
   await page.locator('.city-result').first().click();
   await page.waitForFunction(()=>document.querySelector('[data-world-status]')?.textContent.includes('Carte prête'),null,{timeout:20000});
   await page.waitForTimeout(1000);
+  const neonTiles=await page.evaluate(()=>Object.values(window.__jujuMap._layers).map(layer=>layer._url).filter(Boolean));
+  assert.ok(neonTiles.some(url=>url.includes('basemaps.cartocdn.com')),'NEON must use a cartographic basemap');
+  assert.ok(neonTiles.every(url=>!url.includes('World_Imagery')),'NEON must not use satellite imagery');
   const counts=await page.evaluate(()=>({buildings:buildingPolys.length,trees:treePoints.length,parks:greenPolys.length,furniture:streetFurniturePoints.length,roads:roadLines.length}));
   assert.ok(counts.buildings>=2,'Expected at least two buildings: '+JSON.stringify(counts));
   assert.ok(counts.trees>=3,'Expected multiple trees: '+JSON.stringify(counts));
