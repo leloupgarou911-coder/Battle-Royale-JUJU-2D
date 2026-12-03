@@ -67,7 +67,8 @@ try {
     render(); ctx.fill=original; return fills;
   });
   assert.ok(streetTerrainFills>0,'Park fill should be drawn in CARTE mode');
-  await page.evaluate(()=>setMapStyle('cyber'));
+  await page.evaluate(()=>{setMapStyle('cyber');render()});
+  await page.waitForTimeout(150);
   assert.deepEqual(errors,[],'Browser errors: '+errors.join(' | '));
   await page.screenshot({path:'juju-world-visual-check.png',fullPage:false});
   console.log('VISUAL FIXTURE COUNTS:',JSON.stringify(counts));
