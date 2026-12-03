@@ -58,8 +58,10 @@ try {
   const neonTiles=await page.evaluate(()=>Object.values(window.__jujuMap._layers).map(layer=>layer._url).filter(Boolean));
   assert.ok(neonTiles.some(url=>url.includes('tile.openstreetmap.org')),'NEON must use a cartographic basemap');
   assert.ok(neonTiles.every(url=>!url.includes('World_Imagery')),'NEON must not use satellite imagery');
-  const counts=await page.evaluate(()=>({buildings:buildingPolys.length,trees:treePoints.length,parks:greenPolys.length,furniture:streetFurniturePoints.length,roads:roadLines.length}));
+  const counts=await page.evaluate(()=>({buildings:buildingPolys.length,trees:treePoints.length,parks:greenPolys.length,furniture:streetFurniturePoints.length,roads:roadLines.length,roofShapes:[...new Set(buildingMeta.map(meta=>String(meta.tags?.['roof:shape']||'default')))],buildingTypes:[...new Set(buildingMeta.map(meta=>meta.tags?.building||meta.tags?.['building:part']||'unknown'))]}));
   assert.ok(counts.buildings>=8,'Expected dense neighbourhood with at least eight buildings: '+JSON.stringify(counts));
+  assert.ok(counts.roofShapes.length>=5,'Expected varied roof profiles in the dense fixture: '+JSON.stringify(counts.roofShapes));
+  assert.ok(counts.buildingTypes.length>=5,'Expected varied building categories in the dense fixture: '+JSON.stringify(counts.buildingTypes));
   assert.ok(counts.trees>=8,'Expected a tree cluster: '+JSON.stringify(counts));
   assert.ok(counts.parks>=1,'Expected a park polygon: '+JSON.stringify(counts));
   assert.ok(counts.furniture>=3,'Expected street furniture: '+JSON.stringify(counts));
