@@ -1,5 +1,6 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
@@ -8,9 +9,11 @@ let overpassMode = 'normal';
 let citySearchMode = 'normal';
 const overpassCalls = [];
 page.on('pageerror', error => pageErrors.push(error.message));
-// Serve the pinned Leaflet package locally so CI does not depend on external CDN availability.
-await page.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', route => route.continue({url:'http://127.0.0.1:4173/node_modules/leaflet/dist/leaflet.css'}));
-await page.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', route => route.continue({url:'http://127.0.0.1:4173/node_modules/leaflet/dist/leaflet.js'}));
+// Serve Leaflet from the installed package; avoid cross-protocol URL rewrites in Playwright.
+const leafletCss = await readFile('node_modules/leaflet/dist/leaflet.css', 'utf8');
+const leafletJs = await readFile('node_modules/leaflet/dist/leaflet.js', 'utf8');
+await page.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', route => route.fulfill({status:200,contentType:'text/css',body:leafletCss}));
+await page.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', route => route.fulfill({status:200,contentType:'application/javascript',body:leafletJs}));
 
 await page.route('https://unpkg.com/globe.gl', route => route.fulfill({status:200,contentType:'application/javascript',body:`window.Globe=function(){return function(host){const api={globeImageUrl(){return api},backgroundColor(){return api},showAtmosphere(){return api},atmosphereColor(){return api},atmosphereAltitude(){return api},width(){return api},height(){return api},onGlobeClick(fn){window.__earthClick=fn;return api},pointOfView(){return api},pointsData(){return api},pointAltitude(){return api},pointRadius(){return api},pointColor(){return api},labelsData(){return api},labelText(){return api},labelColor(){return api},labelSize(){return api},labelDotRadius(){return api},controls(){return {autoRotate:false,enableZoom:true}}};return api}}`}));
 await page.route('https://photon.komoot.io/**', route => citySearchMode === 'slow' ? route.fulfill({status:503,contentType:'application/json',body:'{}'}) : route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({features:[{geometry:{coordinates:[-0.6308,35.6971]},properties:{name:'Oran',country:'Algeria'}}]})}));
