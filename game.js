@@ -2,11 +2,10 @@
 const map=L.map('map',{zoomControl:false,worldCopyJump:true,preferCanvas:true}).setView([35.6971,-0.6308],17);window.__jujuMap=map;
 const streetLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
 const voyagerLayer=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'});
-const satelliteLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'});
 const terrainLayer=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap (CC-BY-SA)'});
 let mapStyle='street';streetLayer.addTo(map);
-function setMapStyle(style){[streetLayer,voyagerLayer,satelliteLayer,terrainLayer].forEach(layer=>{if(map.hasLayer(layer))map.removeLayer(layer)});mapStyle=style;({street:voyagerLayer,satellite:satelliteLayer,terrain:terrainLayer,cyber:satelliteLayer})[mapStyle].addTo(map);document.body.classList.toggle('cyber-map',mapStyle==='cyber');const b=document.getElementById('mapStyle');if(b)b.textContent=({street:'CARTE',satellite:'SATELLITE',terrain:'RELIEF',cyber:'NEON'})[mapStyle]||'CARTE';}
-function cycleMapStyle(){const order=['cyber','street','satellite','terrain'];setMapStyle(order[(order.indexOf(mapStyle)+1)%order.length]);}
+function setMapStyle(style){[streetLayer,voyagerLayer,terrainLayer].forEach(layer=>{if(map.hasLayer(layer))map.removeLayer(layer)});mapStyle=style==='satellite'?'street':style;({street:voyagerLayer,terrain:terrainLayer,cyber:voyagerLayer})[mapStyle].addTo(map);document.body.classList.toggle('cyber-map',mapStyle==='cyber');const b=document.getElementById('mapStyle');if(b)b.textContent=({street:'CARTE',terrain:'RELIEF',cyber:'NEON'})[mapStyle]||'CARTE';}
+function cycleMapStyle(){const order=['cyber','street','terrain'];setMapStyle(order[(order.indexOf(mapStyle)+1)%order.length]);}
 
 const zoomControl=L.control.zoom({position:'bottomright'}).addTo(map);
 function lockGameplayCamera(){map.setMinZoom(19);map.setMaxZoom(19);map.setZoom(19,{animate:false});['scrollWheelZoom','doubleClickZoom','boxZoom','keyboard','touchZoom'].forEach(k=>{if(map[k]?.disable)map[k].disable()});map.removeControl(zoomControl);if(map.dragging)map.dragging.disable();}
