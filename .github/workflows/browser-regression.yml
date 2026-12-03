@@ -27,6 +27,9 @@ jobs:
           exit 1
       - name: Run browser regression tests
         run: node tests/browser-smoke.mjs
+      - name: Run isolated visual renderer check
+        if: always()
+        run: node tests/visual-render-smoke.mjs
       - name: Upload visual inspection screenshot
         if: always()
         uses: actions/upload-artifact@v4
