@@ -52,6 +52,20 @@ try {
   assert.ok(counts.parks>=1,'Expected a park polygon: '+JSON.stringify(counts));
   assert.ok(counts.furniture>=3,'Expected street furniture: '+JSON.stringify(counts));
   assert.ok(counts.roads>=2,'Expected roads and paths: '+JSON.stringify(counts));
+  // Sample the park interior to ensure terrain polygons remain visible in both visual styles.
+  const cyberParkPixel = await page.evaluate(() => {
+    render();
+    const p = window.__jujuMap.latLngToContainerPoint(L.latLng(35.69725,-0.630795));
+    return Array.from(ctx.getImageData(Math.round(p.x),Math.round(p.y),1,1).data).slice(0,3);
+  });
+  assert.deepEqual(cyberParkPixel,[23,76,67],'Park fill should be visible in NEON mode');
+  await page.evaluate(()=>{setMapStyle('street');render()});
+  const streetParkPixel = await page.evaluate(() => {
+    const p = window.__jujuMap.latLngToContainerPoint(L.latLng(35.69725,-0.630795));
+    return Array.from(ctx.getImageData(Math.round(p.x),Math.round(p.y),1,1).data).slice(0,3);
+  });
+  assert.deepEqual(streetParkPixel,[131,173,121],'Park fill should be visible in CARTE mode');
+  await page.evaluate(()=>{setMapStyle('cyber');render()});
   assert.deepEqual(errors,[],'Browser errors: '+errors.join(' | '));
   await page.screenshot({path:'juju-world-visual-check.png',fullPage:false});
   console.log('VISUAL FIXTURE COUNTS:',JSON.stringify(counts));
