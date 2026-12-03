@@ -32,7 +32,7 @@ try {
     await page.route(endpoint,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({elements:fixture})}));
   }
   await page.route('https://api.open-meteo.com/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({elevation:Array(25).fill(25)})}));
-  await page.route('https://{s}.tile.openstreetmap.org/**',r=>r.abort());
+  await page.route('https://*.tile.openstreetmap.org/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect width="256" height="256" fill="#dce4d7"/><path d="M0 44H256M0 180H256M68 0V256M198 0V256" stroke="#fff" stroke-width="13"/><path d="M0 44H256M0 180H256M68 0V256M198 0V256" stroke="#c6cfc5" stroke-width="1"/><path d="M95 70h62v48H95zM14 205h38v32H14zM214 8h34v28h-34z" fill="#b8d5aa"/><path d="M110 85h24v16h-24zM20 215h18v12H20z" fill="#d5c9b9"/></svg>`}));
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.L&&document.querySelector('#map.leaflet-container'),null,{timeout:20000});
   await page.locator('#playBtn').click();
