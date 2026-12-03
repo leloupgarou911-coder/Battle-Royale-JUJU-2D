@@ -147,7 +147,17 @@ try {
   assert.ok(library[0].data.loot.every(item => typeof item.type === 'string' && item.type.length > 0));
   // Multiple slots are usable from the in-game manager and backups can move between devices.
   await page.locator('#manageSavesBtn').click();
-  await page.locator('#saveLibraryModal.open').waitFor({ state: 'visible' });
+  try {
+    await page.locator('#saveLibraryModal.open').waitFor({ state: 'visible', timeout: 8000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      button: document.querySelector('#manageSavesBtn')?.outerHTML,
+      modal: document.querySelector('#saveLibraryModal')?.className,
+      feedback: document.querySelector('#saveLibraryFeedback')?.textContent,
+      saveSlots: document.querySelector('#saveSlots')?.innerHTML?.slice(0,500)
+    }));
+    throw new Error('Save library did not open: '+JSON.stringify({diagnostic,pageErrors})+'; '+error.message);
+  }
   await page.locator('.save-slot').nth(1).getByRole('button', { name: 'Sauvegarder ici' }).click();
   assert.match(await page.locator('#saveLibraryFeedback').textContent(), /Partie sauvegardée/);
   const twoSlots = await page.evaluate(() => JSON.parse(localStorage.getItem('juju-world-saves-v2')));
