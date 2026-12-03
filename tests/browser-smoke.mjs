@@ -109,6 +109,9 @@ try {
   await page.locator('body.game-active').waitFor({ state: 'attached' });
   assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('cyber-map')),true);
   assert.equal(await page.locator('#mapStyle').textContent(),'NEON');
+  const neonTiles = await page.evaluate(()=>Object.values(window.__jujuMap._layers).map(layer=>layer._url).filter(Boolean));
+  assert.ok(neonTiles.some(url=>url.includes('basemaps.cartocdn.com')), 'NEON mode must use a drawn cartographic basemap');
+  assert.ok(neonTiles.every(url=>!url.includes('World_Imagery')), 'NEON mode must not use satellite imagery');
   assert.equal(await page.locator('#map .leaflet-control-zoom').count(),0,'Zoom controls must be hidden during a match');
   assert.equal(await page.evaluate(()=>window.__jujuMap.getZoom()),19,'Gameplay must use the closer fixed camera distance');
   await page.keyboard.press('-');
