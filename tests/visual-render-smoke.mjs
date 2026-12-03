@@ -17,8 +17,7 @@ const fixture = [
   {type:'node',id:91014,lat:35.69703,lon:-0.63096,tags:{amenity:'bench'}},
   {type:'node',id:91015,lat:35.69704,lon:-0.63061,tags:{amenity:'waste_basket'}},
   {type:'node',id:91016,lat:35.69712,lon:-0.63060,tags:{highway:'bus_stop'}},
-  {type:'node',id:91017,lat:35.69710,lon:-0.63095,tags:{highway:'street_lamp'}}
-
+  {type:'node',id:91017,lat:35.69710,lon:-0.63095,tags:{highway:'street_lamp'}},
   // Dense-neighbourhood fixtures: varied footprints, roof profiles and facade types.
   {type:'way',id:91006,tags:{building:'residential','building:levels':'4','roof:shape':'gabled','roof:material':'tile',colour:'#c08b69'},geometry:[[35.69684,-0.63125],[35.69684,-0.63112],[35.69696,-0.63112],[35.69696,-0.63125],[35.69684,-0.63125]].map(([lat,lon])=>({lat,lon}))},
   {type:'way',id:91007,tags:{building:'commercial','building:levels':'2','roof:shape':'flat','building:material':'brick'},geometry:[[35.69702,-0.63125],[35.69702,-0.63112],[35.69714,-0.63112],[35.69714,-0.63125],[35.69702,-0.63125]].map(([lat,lon])=>({lat,lon}))},
