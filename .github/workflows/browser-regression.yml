@@ -27,3 +27,10 @@ jobs:
           exit 1
       - name: Run browser regression tests
         run: node tests/browser-smoke.mjs
+      - name: Upload visual inspection screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: juju-world-visual-check
+          path: juju-world-visual-check.png
+          if-no-files-found: warn
