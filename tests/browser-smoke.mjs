@@ -342,6 +342,10 @@ try {
   });
   assert.deepEqual(stairCheck,{first:true,afterFirst:1,second:true,finalFloor:2,floorGoal:2},'Bots must follow their saved floor target through intermediate landings');
 
+  // Interior exit: a bot leaves only after reaching the doorway target.
+  const interiorExitCheck = await page.evaluate(() => ({atDoor:botInteriorExitReached({interiorExiting:true,roomX:0,roomY:(.19-.5)/.4}),awayFromDoor:botInteriorExitReached({interiorExiting:true,roomX:.5,roomY:.5}),notExiting:botInteriorExitReached({interiorExiting:false,roomX:0,roomY:(.19-.5)/.4})}));
+  assert.deepEqual(interiorExitCheck,{atDoor:true,awayFromDoor:false,notExiting:false},'Explorer bots must reach the exit before leaving a building');
+
   // Explorer AI should remember visited places, prioritize nearby fragments and avoid the player.
   const botDecisionCheck = await page.evaluate(() => {
     const bot = { pos: offset(player, 250, 0), memory: { visited: [], stuck: 0 }, goal: null, goalExpires: 0 };
