@@ -170,7 +170,7 @@ try {
   // and slide along a building footprint when diagonal movement is blocked.
   const playerMovementCheck = await page.evaluate(() => {
     const origin=offset(player,260,40),previousBuildings=buildingPolys,previousMeta=buildingMeta,previousObstacles=obstacles;
-    const corner=[offset(origin,1.7,.7),offset(origin,2.5,.7),offset(origin,2.5,1.4),offset(origin,1.7,1.4)].map(p=>[p.lat,p.lng]);
+    const corner=[offset(origin,1,.4),offset(origin,3,.4),offset(origin,3,2.4),offset(origin,1,2.4)].map(p=>[p.lat,p.lng]);
     buildingPolys=[corner];buildingMeta=[{}];obstacles=[];
     const diagonal=offset(origin,4.2/Math.sqrt(1.25),4.2*.5/Math.sqrt(1.25));
     const directBlocked=!movementPathClear(origin,diagonal);
