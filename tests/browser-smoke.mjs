@@ -142,11 +142,15 @@ try {
   citySearchMode = 'normal';
   await page.locator('#closeModal').click();
 
+  await page.evaluate(() => { bots = [{pos:offset(player,80,30),score:2,state:'collect',lastScanAt:123,targetType:'fragment',goal:offset(player,100,50),goalExpires:Date.now()+3000,memory:{visited:[{lat:player.lat,lng:player.lng}],stuck:1}}]; });
   await page.locator('#saveGameBtn').click();
   const library = await page.evaluate(() => JSON.parse(localStorage.getItem('juju-world-saves-v2')));
   assert.equal(library.length, 6, 'Expected six independent save slots');
   assert.ok(library[0].data && Array.isArray(library[0].data.loot) && library[0].data.loot.length > 0);
   assert.ok(library[0].data.loot.every(item => typeof item.type === 'string' && item.type.length > 0));
+  assert.equal(library[0].data.bots[0].score, 2, 'Save data must preserve explorer bot score');
+  assert.equal(library[0].data.bots[0].state, 'collect', 'Save data must preserve explorer bot state');
+  assert.equal(library[0].data.bots[0].memory.visited.length, 1, 'Save data must preserve bot exploration memory');
   // Multiple slots are usable from the in-game manager and backups can move between devices.
   await page.locator('#manageSavesBtn').click();
   try {
@@ -176,6 +180,8 @@ try {
   assert.equal(await page.locator('.save-slot').count(), 6);
   await page.locator('.save-slot').first().getByRole('button', { name: 'Charger' }).click();
   await page.locator('body.game-active').waitFor({ state: 'attached' });
+  const restoredBot = await page.evaluate(() => ({score:bots[0]?.score,state:bots[0]?.state,visited:bots[0]?.memory?.visited?.length}));
+  assert.deepEqual(restoredBot, {score:2,state:'collect',visited:1}, 'Loading a save must restore explorer AI progress and memory');
   const checkpoint = await page.evaluate(() => ({lat:player.lat,lng:player.lng}));
   await page.evaluate(() => { player = L.latLng(player.lat + 0.0005, player.lng); });
   await page.locator('#manageSavesBtn').click();
