@@ -530,6 +530,15 @@ try {
   const interiorExitCheck = await page.evaluate(() => ({atDoor:botInteriorExitReached({interiorExiting:true,roomX:0,roomY:(.19-.5)/.4}),awayFromDoor:botInteriorExitReached({interiorExiting:true,roomX:.5,roomY:.5}),notExiting:botInteriorExitReached({interiorExiting:false,roomX:0,roomY:(.19-.5)/.4})}));
   assert.deepEqual(interiorExitCheck,{atDoor:true,awayFromDoor:false,notExiting:false},'Explorer bots must reach the exit before leaving a building');
 
+  const floorMemoryCheck = await page.evaluate(() => {
+    const bot={floor:0,interiorVisited:[],interiorFloorVisited:[]},meta={type:'maison',variant:0};
+    const first=botPlanInteriorRoute(bot,meta,{x:.5,y:.5});
+    bot.floor=1;
+    const second=botPlanInteriorRoute(bot,meta,{x:.5,y:.5});
+    return {firstRemembered:bot.interiorFloorVisited.some(k=>k.startsWith('0:')),secondRemembered:bot.interiorFloorVisited.some(k=>k.startsWith('1:')),distinctFloors:new Set(bot.interiorFloorVisited.map(k=>k.split(':')[0])).size,hasRoutes:first.route.length>0&&second.route.length>0};
+  });
+  assert.deepEqual(floorMemoryCheck,{firstRemembered:true,secondRemembered:true,distinctFloors:2,hasRoutes:true},'Indoor exploration memory must distinguish identical room coordinates on different floors');
+
   // Explorer AI should remember visited places, prioritize nearby fragments and avoid the player.
   const botDecisionCheck = await page.evaluate(() => {
     const bot = { pos: offset(player, 250, 0), memory: { visited: [], stuck: 0 }, goal: null, goalExpires: 0 };
