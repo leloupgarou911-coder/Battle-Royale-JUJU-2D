@@ -59,7 +59,7 @@
         interiorGoal:b.interiorGoal||null,interiorPath:Array.isArray(b.interiorPath)?b.interiorPath.slice(0,80):[]
       })),
       loot:loot.map(o=>({lat:o.pos.lat,lng:o.pos.lng,type:itemCatalog[o.type]?o.type:'bandage'})),
-      health,inventory,eliminations,zoneRadius,countdown,
+      health,needs:{hydration,nutrition,charge},inventory,eliminations,zoneRadius,countdown,
       equipment:Array.isArray(equipment)?equipment.map(v=>itemCatalog[v]?v:null):Array(8).fill(null),
       selectedSlot,waypoint:waypoint?{lat:waypoint.lat,lng:waypoint.lng}:null,
       locationName:window.jujuLocationName||'Lieu personnalisé'
