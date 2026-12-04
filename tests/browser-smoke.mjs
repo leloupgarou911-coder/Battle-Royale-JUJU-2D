@@ -31,7 +31,7 @@ const leafletJs = await readFile('node_modules/leaflet/dist/leaflet.js', 'utf8')
 await page.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', route => route.fulfill({status:200,contentType:'text/css',body:leafletCss}));
 await page.route('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', route => route.fulfill({status:200,contentType:'application/javascript',body:leafletJs}));
 
-await page.route('https://unpkg.com/globe.gl', route => route.fulfill({status:200,contentType:'application/javascript',body:`window.Globe=function(){return function(host){const api={globeImageUrl(){return api},backgroundColor(){return api},showAtmosphere(){return api},atmosphereColor(){return api},atmosphereAltitude(){return api},width(){return api},height(){return api},onGlobeClick(fn){window.__earthClick=fn;return api},pointOfView(){return api},pointsData(){return api},pointAltitude(){return api},pointRadius(){return api},pointColor(){return api},labelsData(){return api},labelText(){return api},labelColor(){return api},labelSize(){return api},labelDotRadius(){return api},controls(){return {autoRotate:false,enableZoom:true}}};return api}}`}));
+await page.route('https://unpkg.com/globe.gl', route => route.fulfill({status:200,contentType:'application/javascript',body:`window.Globe=function(){return function(host){const api={globeImageUrl(url){window.__earthTextureUrl=url;return api},backgroundColor(){return api},showAtmosphere(){return api},atmosphereColor(){return api},atmosphereAltitude(){return api},width(){return api},height(){return api},onGlobeClick(fn){window.__earthClick=fn;return api},pointOfView(){return api},pointsData(){return api},pointAltitude(){return api},pointRadius(){return api},pointColor(){return api},labelsData(){return api},labelText(){return api},labelColor(){return api},labelSize(){return api},labelDotRadius(){return api},controls(){return {autoRotate:false,enableZoom:true}}};return api}}`}));
 await page.route('https://photon.komoot.io/**', route => citySearchMode === 'slow' ? route.fulfill({status:503,contentType:'application/json',body:'{}'}) : route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({features:[{geometry:{coordinates:[-0.6308,35.6971]},properties:{name:'Oran',country:'Algeria'}}]})}));
 await page.route('https://nominatim.openstreetmap.org/**', async route => {
   if (citySearchMode === 'slow') {
@@ -90,6 +90,8 @@ try {
   await page.locator('#closeProfile').click();
   await page.locator('#playBtn').click();
   await page.locator('#earthPicker.open').waitFor({ state: 'visible' });
+  await page.waitForFunction(()=>typeof window.__earthTextureUrl==='string');
+  assert.match(await page.evaluate(()=>window.__earthTextureUrl),/assets\.science\.nasa\.gov.*21600x10800\.jpg/,'The planet selector must use NASA’s high-resolution global Earth texture');
   assert.equal(await page.locator('#cityModal').count(),0,'The redundant city modal must stay removed');
   // The planet selector is the only start-location screen.
   await page.waitForFunction(() => typeof window.__earthClick === 'function', null, { timeout: 10000 });
