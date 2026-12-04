@@ -228,3 +228,22 @@ body.cyber-map #map .leaflet-tile-pane{filter:brightness(.58) saturate(1.55) con
  .game-active .right-panel{width:132px}
  .game-active .save-game-btn{font-size:7px;padding:5px}
 }
+
+
+/* Compact save menu: keep both save actions accessible without crowding the bottom HUD. */
+.game-active .save-actions{position:relative;flex:0 0 auto}
+.game-active .save-actions summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid #456477;border-radius:8px;background:#142a3a;color:#cce6ef;font-size:9px;font-weight:900;letter-spacing:.8px;white-space:nowrap}
+.game-active .save-actions summary::-webkit-details-marker{display:none}
+.game-active .save-actions summary span{color:#6de4c2;font-size:13px}
+.game-active .save-actions[open] summary{border-color:#5ccfbb;background:#1b3947}
+.game-active .save-actions-menu{position:absolute;right:0;bottom:calc(100% + 9px);display:grid;gap:7px;min-width:142px;padding:8px;border:1px solid #49677a;border-radius:10px;background:#091925f2;box-shadow:0 12px 30px #0008;backdrop-filter:blur(12px)}
+.game-active .save-actions-menu .save-game-btn{width:100%;text-align:left;padding:9px 10px;font-size:9px}
+@media(max-width:760px){
+ .game-active .save-actions summary{padding:7px 8px;font-size:8px;gap:4px}
+ .game-active .save-actions-menu{min-width:124px}
+ .game-active .save-actions-menu .save-game-btn{font-size:8px;padding:8px}
+}
+@media(max-width:390px){
+ .game-active .save-actions summary{font-size:7px;padding:6px}
+ .game-active .save-actions-menu{min-width:112px}
+}
