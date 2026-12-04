@@ -296,6 +296,21 @@ try {
   });
   assert.deepEqual(competitionCheck.afterFirst, { bots: 1, score: 1, botScore: 0 }, 'Scanning should award one point without removing the explorer bot');
   assert.deepEqual(competitionCheck.afterCooldownCheck, { bots: 1, score: 1 }, 'A bot signal cannot be scanned repeatedly during its cooldown');
+
+  // Explorer AI should remember visited places, prioritize nearby fragments and avoid the player.
+  const botDecisionCheck = await page.evaluate(() => {
+    const bot = { pos: offset(player, 250, 0), memory: { visited: [], stuck: 0 }, goal: null, goalExpires: 0 };
+    loot = [{ pos: offset(bot.pos, 80, 0), type: 'map' }];
+    const fragmentGoal = chooseBotGoal(bot, Date.now());
+    const fragmentState = bot.state;
+    botRemember(bot, fragmentGoal);
+    const remembered = bot.memory.visited.length;
+    bot.pos = offset(player, 40, 0);
+    const previousDistance = distance(bot.pos, player);
+    const escapeGoal = chooseBotGoal(bot, Date.now() + 1);
+    return { fragmentState, remembered, avoidsPlayer: bot.state === 'avoid' && distance(escapeGoal, player) > previousDistance };
+  });
+  assert.deepEqual(botDecisionCheck, { fragmentState: 'collect', remembered: 1, avoidsPlayer: true }, 'Explorer decision logic must collect, remember and evade appropriately');
   await page.screenshot({ path: 'juju-world-visual-check.png', fullPage: false });
   console.log('VISUAL FIXTURE COUNTS:', JSON.stringify(visualCounts));
 
