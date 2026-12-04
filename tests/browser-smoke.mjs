@@ -550,6 +550,16 @@ try {
     return {first,firstFloor,blockedRepeat,second,secondFloor,blockedAtGoal};
   });
   assert.deepEqual(stairTransitionCheck,{first:true,firstFloor:1,blockedRepeat:false,second:true,secondFloor:2,blockedAtGoal:false},'Indoor bots must advance one floor per stair visit without oscillating on the landing');
+  const interiorVisitBudgetCheck = await page.evaluate(() => ({
+    oneFloorMin:botInteriorVisitDuration(1,0),
+    oneFloorMax:botInteriorVisitDuration(1,.999),
+    threeFloor:botInteriorVisitDuration(3,0),
+    capped:botInteriorVisitDuration(12,.999),
+    floorZeroVisits:botInteriorVisitsOnFloor({floor:0,interiorFloorVisited:['0:1,2','1:1,2','0:3,4']}),
+    floorOneVisits:botInteriorVisitsOnFloor({floor:1,interiorFloorVisited:['0:1,2','1:1,2','0:3,4']})
+  }));
+  assert.deepEqual(interiorVisitBudgetCheck,{oneFloorMin:18,oneFloorMax:30,threeFloor:34,capped:70,floorZeroVisits:2,floorOneVisits:1},'Indoor visit time must scale with building floors and room rotation must use the current floor memory');
+
 
 
   const restoredBotMemory = await page.evaluate(() => restoreBotMemory({visited:[{lat:1,lng:2},{lat:'bad',lng:3}],visitedBuildings:[4,8,-1,2.5],stuck:99}));
