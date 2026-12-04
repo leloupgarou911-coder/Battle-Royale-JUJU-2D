@@ -318,6 +318,7 @@ try {
   // Nearby object interaction: prompt, selection and replacement when all eight slots are occupied.
   const interactionCheck = await page.evaluate(() => {
     gameEnded = false;
+    matchScore = 0;
     player = L.latLng(35.6971,-0.6308);
     equipment = ['bandage','medkit','water','food','battery','bandage','water','food'];
     selectedSlot = 2;
