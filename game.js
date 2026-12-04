@@ -119,8 +119,8 @@ function drawBuilding(poly,index){
    ctx.strokeStyle='rgba(25,39,43,.7)';ctx.lineWidth=.7;ctx.strokeRect(ux,uy,5,4);
   }
  }else if(['house','detached','residential','terrace','apartments'].includes(buildingKind)&&shape!=='flat'){
-  const cx=top[0].x*.28+top[1].x*.22+top[2].x*.28+top[3].x*.22;
-  const cy=top[0].y*.28+top[1].y*.22+top[2].y*.28+top[3].y*.22;
+  const cx=center.x+dx-4;
+  const cy=center.y+dy-5;
   ctx.fillStyle='rgba(25,32,34,.38)';ctx.fillRect(cx+3,cy-7,5,8);
   ctx.fillStyle=variant%2?'#8a6252':'#9a7661';ctx.fillRect(cx+2,cy-9,5,8);
   ctx.strokeStyle='rgba(45,48,44,.8)';ctx.lineWidth=.7;ctx.strokeRect(cx+2,cy-9,5,8);
