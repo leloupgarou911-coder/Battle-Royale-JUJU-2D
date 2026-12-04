@@ -262,6 +262,7 @@ try {
   assert.deepEqual(restoredBot, {score:2,personality:'collector',state:'collect',visited:1}, 'Loading a save must restore explorer AI progress and memory');
   const checkpoint = await page.evaluate(() => ({lat:player.lat,lng:player.lng}));
   await page.evaluate(() => { player = L.latLng(player.lat + 0.0005, player.lng); });
+  await page.locator('.save-actions > summary').click();
   await page.locator('#manageSavesBtn').click();
   await page.locator('#saveLibraryModal.open').waitFor({ state: 'visible' });
   await page.locator('.save-slot').first().getByRole('button', { name: 'Charger' }).click();
