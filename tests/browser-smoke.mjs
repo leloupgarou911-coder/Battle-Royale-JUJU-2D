@@ -165,6 +165,24 @@ try {
     return result;
   });
   assert.deepEqual(navigationCheck,{moved:true,clear:true,progress:true,remembered:1},'Bots must choose a safe detour and remember their movement');
+
+  // Player movement must sample the full segment, not only its endpoint,
+  // and slide along a building footprint when diagonal movement is blocked.
+  const playerMovementCheck = await page.evaluate(() => {
+    const origin=offset(player,260,40),previousBuildings=buildingPolys,previousMeta=buildingMeta,previousObstacles=obstacles;
+    const corner=[offset(origin,1.7,.7),offset(origin,2.5,.7),offset(origin,2.5,1.4),offset(origin,1.7,1.4)].map(p=>[p.lat,p.lng]);
+    buildingPolys=[corner];buildingMeta=[{}];obstacles=[];
+    const diagonal=offset(origin,4.2/Math.sqrt(1.25),4.2*.5/Math.sqrt(1.25));
+    const directBlocked=!movementPathClear(origin,diagonal);
+    const slid=resolveMovementCandidate(origin,1,.5,4.2);
+    const slideClear=!!slid&&!isBlocked(slid)&&distance(origin,slid)>2;
+    buildingPolys=[];buildingMeta=[];
+    const roadClear=movementPathClear(origin,offset(origin,4.2,0));
+    buildingPolys=previousBuildings;buildingMeta=previousMeta;obstacles=previousObstacles;
+    return {directBlocked,slideClear,roadClear};
+  });
+  assert.deepEqual(playerMovementCheck,{directBlocked:true,slideClear:true,roadClear:true},'Player movement must not tunnel through buildings and must remain free on roads');
+
   assert.equal(await page.locator('#map').evaluate(el=>el.classList.contains('leaflet-container')),true);
 
 
