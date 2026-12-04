@@ -142,8 +142,12 @@ try {
   citySearchMode = 'normal';
   await page.locator('#closeModal').click();
 
-  await page.evaluate(() => { bots = [{pos:offset(player,80,30),score:2,state:'collect',lastScanAt:123,targetType:'fragment',goal:offset(player,100,50),goalExpires:Date.now()+3000,memory:{visited:[{lat:player.lat,lng:player.lng}],stuck:1}}]; });
-  await page.locator('#saveGameBtn').click();
+  await page.evaluate(() => {
+    bots = [{pos:offset(player,80,30),score:2,state:'collect',lastScanAt:123,targetType:'fragment',goal:offset(player,100,50),goalExpires:Date.now()+3000,memory:{visited:[{lat:player.lat,lng:player.lng}],stuck:1}}];
+    // Invoke the same slot-saving function as the UI, synchronously, so the
+    // bot-state assertion cannot race the periodic autosave timer.
+    saveIntoSlot(0);
+  });
   const library = await page.evaluate(() => JSON.parse(localStorage.getItem('juju-world-saves-v2')));
   assert.equal(library.length, 6, 'Expected six independent save slots');
   assert.ok(library[0].data && Array.isArray(library[0].data.loot) && library[0].data.loot.length > 0);
