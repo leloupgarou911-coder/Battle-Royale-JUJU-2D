@@ -112,6 +112,10 @@ try {
   await page.locator('#matchLoading').waitFor({state:'visible'});
   assert.match(await page.locator('#matchLoading').textContent(),/1 KM DE DIAMÈTRE/);
   assert.equal(await page.evaluate(()=>ARENA_RADIUS_METERS),500);
+  assert.deepEqual(await page.evaluate(()=>SAFE_ZONE_PHASES.map(p=>p.radius)),[500,430,360,290,230,180,135,90]);
+  assert.deepEqual(await page.evaluate(()=>[0,89,90,179,180,629,630,720].map(zoneRadiusAt)),[500,500,430,430,360,135,90,90]);
+  assert.equal(await page.evaluate(()=>zoneDistanceToBoundary(offset(zoneCenter,120,0))),380);
+
   await page.evaluate(()=>showMatchLoading(false));
   assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('cyber-map')),true);
   assert.equal(await page.locator('#mapStyle').textContent(),'NEON');
