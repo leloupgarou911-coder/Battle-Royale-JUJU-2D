@@ -350,6 +350,24 @@ try {
   });
   assert.deepEqual(interactionCheck,{before:{focusedType:'map',promptExists:true},slotAfter:'map',droppedOldItem:true,mapFragments:1},'Nearby interaction should prioritize the closest object and replace the selected slot when inventory is full');
 
+  // Parked vehicles: enter/exit, speed modifier and collision exemption are reversible.
+  const vehicleCheck = await page.evaluate(() => {
+    const previous = { player, vehicles: vehiclePoints, obstacles, active: activeVehicleIndex };
+    player = L.latLng(0,0);
+    const parked = offset(player,18,0);
+    vehiclePoints = [{pos:parked,angle:0,seed:1,isVehicle:true}];
+    obstacles = [parked];
+    activeVehicleIndex = -1;
+    const approach = nearestVehicleIndex(30);
+    const entered = interactVehicle();
+    const whileRiding = {active:activeVehicleIndex,speed:vehicleTravelFactor(),blocked:isBlocked(parked)};
+    const exited = interactVehicle();
+    const afterExit = {active:activeVehicleIndex,speed:vehicleTravelFactor(),blocked:isBlocked(parked)};
+    player = previous.player; vehiclePoints = previous.vehicles; obstacles = previous.obstacles; activeVehicleIndex = previous.active;
+    return {approach,entered,whileRiding,exited,afterExit};
+  });
+  assert.deepEqual(vehicleCheck,{approach:0,entered:true,whileRiding:{active:0,speed:1.65,blocked:false},exited:true,afterExit:{active:-1,speed:1,blocked:true}},'A parked vehicle should provide a reversible travel boost while remaining collision-aware');
+
   // Competition regression: scanning a nearby explorer awards points but does not delete the bot.
   const competitionCheck = await page.evaluate(() => {
     gameEnded = false;
