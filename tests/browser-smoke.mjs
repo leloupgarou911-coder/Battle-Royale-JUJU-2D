@@ -129,6 +129,11 @@ try {
   assert.equal(await page.locator('.environment-details').evaluate(el=>el.open),false,'Technical map details must be collapsed by default');
   assert.equal(await page.locator('#objectiveProgress').textContent(),'0/5','The objective counter must be visible in the compact HUD');
   assert.match(await page.locator('.weapon').textContent(),/Aucun équipement.*Sélectionne un objet/,'The equipment panel must show a clear empty state');
+  assert.equal(await page.locator('#players').textContent(),'1','The initial HUD must show only the human player before bots spawn');
+  assert.equal(await page.locator('.save-actions').count(),1,'Save actions must be grouped into a compact menu');
+  assert.equal(await page.locator('.save-actions #saveGameBtn').count(),1,'The quick-save action must remain available in the menu');
+  assert.equal(await page.locator('.save-actions #manageSavesBtn').count(),1,'The save library action must remain available in the menu');
+  assert.equal(await page.locator('.save-actions').evaluate(el=>el.open),false,'The save menu must be closed by default');
   assert.equal(await page.locator('#inventorySlots .slot').count(),8,'Inventory must expose eight selectable slots');
   assert.match(await page.locator('.inventory-help').textContent(),/1–8/,'Inventory instructions must match all eight slots');
   const gameplayControlsCheck = await page.evaluate(() => {
