@@ -465,6 +465,8 @@ try {
   // Match arena: a selected location defines a 1 km diameter play area.
   const arenaCheck = await page.evaluate(() => ({radius:ARENA_RADIUS_METERS,duration:MATCH_DURATION_SECONDS,inside:isInsideArena(offset(zoneCenter,499,0)),outside:isInsideArena(offset(zoneCenter,501,0))}));
   assert.deepEqual(arenaCheck,{radius:500,duration:720,inside:true,outside:false},'The match must use a 1 km diameter arena and a 12 minute round');
+  const arenaSpawnCheck = await page.evaluate(() => Array.from({length:24},()=>distance(zoneCenter,randomArenaPosition(160,420))).every(d=>d>=160&&d<=420));
+  assert.equal(arenaSpawnCheck,true,'Loot and explorer spawn sampling must stay inside the selected arena radius band');
 
   // Interior navigation: bots must open a doorway encountered on their room path.
   const interiorDoorCheck = await page.evaluate(() => {
