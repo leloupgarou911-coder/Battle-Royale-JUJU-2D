@@ -314,6 +314,21 @@ try {
   assert.ok(visualCounts.furniture >= 3, 'Visual fixture should render street furniture');
   assert.ok(visualCounts.roads >= 2, 'Visual fixture should render roads and paths');
 
+
+  // Nearby object interaction: prompt, selection and replacement when all eight slots are occupied.
+  const interactionCheck = await page.evaluate(() => {
+    gameEnded = false;
+    player = L.latLng(35.6971,-0.6308);
+    equipment = ['bandage','medkit','water','food','battery','bandage','water','food'];
+    selectedSlot = 2;
+    loot = [{pos:offset(player,24,0),type:'map'},{pos:offset(player,110,0),type:'water'}];
+    const focused = nearestLootIndex(70);
+    const before = {focusedType:loot[focused]?.type, promptExists:!!document.getElementById('interactionPrompt')};
+    collect();
+    return {before,slotAfter:equipment[2],droppedOldItem:loot.some(o=>o.type==='water'&&distance(player,o.pos)<35),mapFragments:matchScore};
+  });
+  assert.deepEqual(interactionCheck,{before:{focusedType:'map',promptExists:true},slotAfter:'map',droppedOldItem:true,mapFragments:1},'Nearby interaction should prioritize the closest object and replace the selected slot when inventory is full');
+
   // Competition regression: scanning a nearby explorer awards points but does not delete the bot.
   const competitionCheck = await page.evaluate(() => {
     gameEnded = false;
