@@ -368,6 +368,31 @@ try {
   });
   assert.deepEqual(vehicleCheck,{approach:0,entered:true,whileRiding:{active:0,speed:1.65,blocked:false},exited:true,afterExit:{active:-1,speed:1,blocked:true}},'A parked vehicle should provide a reversible travel boost while remaining collision-aware');
 
+  // Building entrance: the nearest facade is highlighted, entry snaps to its outside doorway, and exit returns there.
+  const entranceCheck = await page.evaluate(() => {
+    const previous = {player,polys:buildingPolys,meta:buildingMeta,inside:interior};
+    player = L.latLng(35.69725,-0.6308);
+    buildingPolys = [[
+      [35.69700,-0.63085],[35.69700,-0.63075],
+      [35.69710,-0.63075],[35.69710,-0.63085],
+      [35.69700,-0.63085]
+    ]];
+    buildingMeta = [{type:'maison',variant:0,levels:1}];
+    interior = null;
+    const entrance = nearestBuildingEntrance(24);
+    const near = !!entrance && entrance.distance < 24;
+    toggleInterior();
+    const entered = !!interior;
+    const returnAtDoor = !!interior && distance(interior.returnPos,entrance.position) < .01;
+    const playerAtDoor = distance(player,entrance.position) < .01;
+    toggleInterior();
+    const exited = interior === null;
+    const restoredAtDoor = distance(player,entrance.position) < .01;
+    player = previous.player; buildingPolys = previous.polys; buildingMeta = previous.meta; interior = previous.inside;
+    return {near,entered,returnAtDoor,playerAtDoor,exited,restoredAtDoor};
+  });
+  assert.deepEqual(entranceCheck,{near:true,entered:true,returnAtDoor:true,playerAtDoor:true,exited:true,restoredAtDoor:true},'Building entry should use the nearest facade doorway and exit to the same mapped entrance');
+
   // Competition regression: scanning a nearby explorer awards points but does not delete the bot.
   const competitionCheck = await page.evaluate(() => {
     gameEnded = false;
