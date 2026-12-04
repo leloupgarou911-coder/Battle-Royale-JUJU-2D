@@ -354,7 +354,7 @@ try {
     const plannedKey=Math.round(plan.goal.x*20)+','+Math.round(plan.goal.y*20);
     return {hasRoute:plan.route.length>1,goalReachable:!interiorBlocked(plan.goal.x,plan.goal.y,meta,true),allStepsWalkable:plan.route.every(p=>!interiorBlocked(p.x,p.y,meta,true)),remembersGoal:bot.interiorVisited.includes(plannedKey),routeEndsAtGoal:Math.hypot(end.x-plan.goal.x,end.y-plan.goal.y)<.001,honorsRequestedExit:Math.hypot(plan.goal.x-requestedExit.x,plan.goal.y-requestedExit.y)<.06};
   });
-  assert.deepEqual(indoorRouteCheck,{hasRoute:true,goalReachable:true,allStepsWalkable:true,remembersGoal:true,honorsRequestedExit:true},'Indoor bots must honor the requested exit instead of wandering toward another room');
+  assert.deepEqual(indoorRouteCheck,{hasRoute:true,goalReachable:true,allStepsWalkable:true,remembersGoal:true,routeEndsAtGoal:true,honorsRequestedExit:true},'Indoor bots must honor the requested exit instead of wandering toward another room');
 
   // Interior exit: a bot leaves only after reaching the doorway target.
   const interiorExitCheck = await page.evaluate(() => ({atDoor:botInteriorExitReached({interiorExiting:true,roomX:0,roomY:(.19-.5)/.4}),awayFromDoor:botInteriorExitReached({interiorExiting:true,roomX:.5,roomY:.5}),notExiting:botInteriorExitReached({interiorExiting:false,roomX:0,roomY:(.19-.5)/.4})}));
