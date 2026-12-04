@@ -401,6 +401,28 @@ try {
     return {near,initiallyOpen,closed,blockedWhileClosed,reopened,entered,returnAtDoor,playerAtDoor,exited,restoredAtDoor,savedDoorState};
   });
   assert.deepEqual(entranceCheck,{near:true,initiallyOpen:true,closed:true,blockedWhileClosed:true,reopened:true,entered:true,returnAtDoor:true,playerAtDoor:true,exited:true,restoredAtDoor:true,savedDoorState:true},'Exterior doors should open and close, block entry while closed, preserve the exact doorway, and enter the save snapshot');
+  // OSM entrance nodes should be assigned to the nearest building and preferred over procedural doors.
+  const mappedEntranceCheck = await page.evaluate(() => {
+    const previous={player,polys:buildingPolys,meta:buildingMeta};
+    const poly=[[35.69700,-0.63085],[35.69700,-0.63075],[35.69710,-0.63075],[35.69710,-0.63085],[35.69700,-0.63085]];
+    buildingPolys=[poly];buildingMeta=[{type:'maison',variant:0}];
+    const mappedNode={lat:35.69710,lon:-0.63080,tags:{entrance:'main'}};
+    associateBuildingEntrances([mappedNode]);
+    const mappedCount=buildingMeta[0].entrances.length;
+    player=L.latLng(35.69715,-0.63080);
+    const chosen=buildingDoor(0,player);
+    const node=L.latLng(mappedNode.lat,mappedNode.lon);
+    const offsetFromMapped=distance(chosen,node);
+    buildingMeta[0].entrances=[];
+    const fallback=buildingDoor(0,player);
+    const fallbackAvailable=Number.isFinite(fallback.lat)&&Number.isFinite(fallback.lng);
+    player=previous.player;buildingPolys=previous.polys;buildingMeta=previous.meta;
+    return {mappedCount,offsetFromMapped,fallbackAvailable};
+  });
+  assert.equal(mappedEntranceCheck.mappedCount,1,'An OSM entrance node near a building outline should be associated with that building');
+  assert.ok(mappedEntranceCheck.offsetFromMapped>3&&mappedEntranceCheck.offsetFromMapped<6,'The player doorway should be placed just outside the mapped entrance node');
+  assert.equal(mappedEntranceCheck.fallbackAvailable,true,'Procedural entrance fallback should remain available without OSM entrance nodes');
+
 
   // Competition regression: scanning a nearby explorer awards points but does not delete the bot.
   const competitionCheck = await page.evaluate(() => {
