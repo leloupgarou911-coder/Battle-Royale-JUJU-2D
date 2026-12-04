@@ -346,6 +346,10 @@ try {
     return {stairReachable:!!stair&&!interiorBlocked(stair.x,stair.y,meta,true),stairNearLanding:!!stair&&Math.hypot(stair.x-.89,stair.y-.83)<.12,first,afterFirst,second,finalFloor:bot.floor,floorGoal:bot.floorGoal};
   });
   assert.deepEqual(stairCheck,{stairReachable:true,stairNearLanding:true,first:true,afterFirst:1,second:true,finalFloor:2,floorGoal:2},'Bots must reach an accessible stair landing and follow their saved floor target through intermediate landings');
+  const sameFloorStairCheck = await page.evaluate(() => {const bot={floor:0,floorGoal:0};const changed=botStairTransition(bot,{type:'maison',variant:0,levels:3});return {changed,floor:bot.floor,floorGoal:bot.floorGoal}});
+  assert.equal(sameFloorStairCheck.changed,true,'A bot arriving at the stairs with its current floor as target must choose and begin a new floor transition');
+  assert.equal(sameFloorStairCheck.floor,1,'A bot must leave the landing instead of remaining stuck on the same floor');
+  assert.ok(sameFloorStairCheck.floorGoal>0&&sameFloorStairCheck.floorGoal<3,'The replacement floor target must be a valid different floor');
 
   // Indoor route planning must choose reachable points and avoid furniture.
   const indoorRouteCheck = await page.evaluate(() => {
