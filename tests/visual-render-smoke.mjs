@@ -49,11 +49,10 @@ try {
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.L&&document.querySelector('#map.leaflet-container'),null,{timeout:20000});
   await page.locator('#playBtn').click();
-  await page.locator('#cityModal.open').waitFor({state:'visible'});
-  await page.locator('#cityInput').fill('Oran');
-  await page.locator('#searchCity').click();
-  await page.locator('.city-result').first().waitFor({state:'visible'});
-  await page.locator('.city-result').first().click();
+  await page.locator('#earthPicker.open').waitFor({state:'visible'});
+  await page.waitForFunction(()=>typeof window.__earthClick==='function',null,{timeout:10000});
+  await page.evaluate(()=>window.__earthClick({lat:35.6971,lng:-0.6308}));
+  await page.locator('#confirmEarthLocation').click();
   await page.waitForFunction(()=>document.querySelector('[data-world-status]')?.textContent.includes('Carte prête'),null,{timeout:20000});
   await page.waitForTimeout(1000);
   const neonTiles=await page.evaluate(()=>Object.values(window.__jujuMap._layers).map(layer=>layer._url).filter(Boolean));
