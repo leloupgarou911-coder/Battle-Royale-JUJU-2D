@@ -92,6 +92,15 @@ try {
     drawUrbanDetails(); ctx.arc=original; return arcs;
   });
   assert.ok(treeCanopyDetails>=16,'Expected layered canopy and highlight details for the mapped tree cluster: '+treeCanopyDetails);
+  const streetObjectDetails = await page.evaluate(() => {
+    let lampHeads=0, outlinedFurniture=0; const round=ctx.roundRect.bind(ctx), outline=ctx.strokeRect.bind(ctx);
+    ctx.roundRect=function(...args){lampHeads++;return round(...args)};
+    ctx.strokeRect=function(...args){outlinedFurniture++;return outline(...args)};
+    drawUrbanDetails(); ctx.roundRect=round; ctx.strokeRect=outline;
+    return {lampHeads,outlinedFurniture};
+  });
+  assert.ok(streetObjectDetails.lampHeads>=1,'Expected detailed lamp heads with a light housing: '+JSON.stringify(streetObjectDetails));
+  assert.ok(streetObjectDetails.outlinedFurniture>=2,'Expected outlined bins and/or transit furniture: '+JSON.stringify(streetObjectDetails));
   await page.evaluate(()=>setMapStyle('street'));
   const streetTerrainFills = await page.evaluate(() => {
     let fills=0; const original=ctx.fill.bind(ctx);
