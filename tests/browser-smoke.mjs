@@ -129,10 +129,11 @@ try {
     const goal = offset(origin, 140, 0);
     const blocker = offset(origin, 18, 0);
     const bot = {pos:origin,goal,goalExpires:Date.now()+10000,targetType:'scout',personality:'scout',state:'explore',memory:{visited:[],stuck:0}};
+    const previousObstacles=obstacles,previousLoot=loot,previousBuildings=buildingPolys;
     obstacles = [blocker]; loot = []; buildingPolys = [];
     const next = botNextPosition(bot);
     const result = {moved:distance(origin,next)>1,clear:!isBlocked(next),progress:distance(next,goal)<distance(origin,goal),remembered:bot.memory.visited.length};
-    obstacles = [];
+    obstacles = previousObstacles; loot = previousLoot; buildingPolys = previousBuildings;
     return result;
   });
   assert.deepEqual(navigationCheck,{moved:true,clear:true,progress:true,remembered:1},'Bots must choose a safe detour and remember their movement');
