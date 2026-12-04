@@ -121,6 +121,17 @@ try {
   assert.equal(await page.evaluate(()=>window.__jujuMap.getZoom()),19,'Gameplay zoom shortcuts must not change the locked view');
 
   assert.equal(await page.locator('#players').textContent(),'1','A match must start with no bots already spawned');
+  assert.equal(await page.locator('#inventorySlots .slot').count(),8,'Inventory must expose eight selectable slots');
+  assert.match(await page.locator('.inventory-help').textContent(),/1–8/,'Inventory instructions must match all eight slots');
+  const gameplayControlsCheck = await page.evaluate(() => {
+    hydration=61; nutrition=72; charge=83; equipment[7]='battery'; selectedSlot=7; updateInventoryUI();
+    const saved=captureGameSnapshot();
+    const pointerEvent=new PointerEvent('pointermove',{clientX:innerWidth*.73,clientY:innerHeight*.31,bubbles:true});
+    canvas.dispatchEvent(pointerEvent);
+    return {slots:saved.equipment.length,selected:saved.selectedSlot,needs:saved.needs,aimFinite:Number.isFinite(aimAngle),pointerActive:aimPointer.active};
+  });
+  assert.deepEqual(gameplayControlsCheck,{slots:8,selected:7,needs:{hydration:61,nutrition:72,charge:83},aimFinite:true,pointerActive:true},'Mouse orientation, eight slots and survival values must be represented in the game snapshot');
+
 
   // Explorer navigation must find a clear detour around a blocked straight path
   // and record the route so the bot does not immediately walk back over it.
