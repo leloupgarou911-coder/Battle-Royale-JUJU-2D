@@ -158,20 +158,21 @@ try {
   citySearchMode = 'normal';
   await page.locator('#closeModal').click();
 
-  await page.evaluate(() => {
+  const savedSnapshot = await page.evaluate(() => {
     bots = [{pos:offset(player,80,30),score:2,personality:'collector',state:'collect',lastScanAt:123,targetType:'fragment',goal:offset(player,100,50),goalExpires:Date.now()+3000,memory:{visited:[{lat:player.lat,lng:player.lng}],stuck:1}}];
-    // Invoke the same slot-saving function as the UI, synchronously, so the
-    // bot-state assertion cannot race the periodic autosave timer.
+    // Read the exact snapshot in the same browser task as saving. The periodic
+    // autosave may legitimately update live bot AI state on the next timer tick.
     saveIntoSlot(0);
+    return JSON.parse(localStorage.getItem('juju-world-saves-v2'))[0].data;
   });
   const library = await page.evaluate(() => JSON.parse(localStorage.getItem('juju-world-saves-v2')));
   assert.equal(library.length, 6, 'Expected six independent save slots');
-  assert.ok(library[0].data && Array.isArray(library[0].data.loot) && library[0].data.loot.length > 0);
-  assert.ok(library[0].data.loot.every(item => typeof item.type === 'string' && item.type.length > 0));
-  assert.equal(library[0].data.bots[0].score, 2, 'Save data must preserve explorer bot score');
-  assert.equal(library[0].data.bots[0].state, 'collect', 'Save data must preserve explorer bot state');
-  assert.equal(library[0].data.bots[0].personality, 'collector', 'Save data must preserve explorer bot personality');
-  assert.equal(library[0].data.bots[0].memory.visited.length, 1, 'Save data must preserve bot exploration memory');
+  assert.ok(savedSnapshot && Array.isArray(savedSnapshot.loot) && savedSnapshot.loot.length > 0);
+  assert.ok(savedSnapshot.loot.every(item => typeof item.type === 'string' && item.type.length > 0));
+  assert.equal(savedSnapshot.bots[0].score, 2, 'Save data must preserve explorer bot score');
+  assert.equal(savedSnapshot.bots[0].state, 'collect', 'Save data must preserve explorer bot state');
+  assert.equal(savedSnapshot.bots[0].personality, 'collector', 'Save data must preserve explorer bot personality');
+  assert.equal(savedSnapshot.bots[0].memory.visited.length, 1, 'Save data must preserve bot exploration memory');
   // Multiple slots are usable from the in-game manager and backups can move between devices.
   await page.locator('#manageSavesBtn').click();
   try {
