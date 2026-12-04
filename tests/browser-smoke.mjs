@@ -395,8 +395,8 @@ try {
     toggleInterior();
     const exited = interior === null;
     const restoredAtDoor = distance(player,entrance.position) < .01;
-    buildingDoorStates[0]=false;
-    const savedDoorState = captureGameSnapshot().buildingDoorStates?.['0']===false;
+    buildingDoorStates[buildingDoorKey(0)]=false;
+    const savedDoorState = captureGameSnapshot().buildingDoorStates?.[buildingDoorKey(0)]===false;
     player = previous.player; buildingPolys = previous.polys; buildingMeta = previous.meta; interior = previous.inside;buildingDoorStates=previous.doors;
     return {near,initiallyOpen,closed,blockedWhileClosed,reopened,entered,returnAtDoor,playerAtDoor,exited,restoredAtDoor,savedDoorState};
   });
