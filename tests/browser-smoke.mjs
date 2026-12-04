@@ -194,7 +194,7 @@ try {
   citySearchMode = 'slow';
   await page.locator('#earthSearchInput').fill('Very slow location');
   await page.locator('#earthSearchForm').evaluate(form=>form.requestSubmit());
-  await page.getByText(/Recherche indisponible|Location search unavailable/).waitFor({state:'visible',timeout:12000});
+  await page.getByText(/Aucun résultat|No results|Essaie un autre nom|Try another name/).waitFor({state:'visible',timeout:12000});
   assert.equal(await page.locator('#earthSearchButton').isDisabled(), false);
   citySearchMode = 'normal';
   await page.locator('#closeEarthPicker').click();
