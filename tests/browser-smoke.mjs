@@ -131,6 +131,15 @@ try {
     return {slots:saved.equipment.length,selected:saved.selectedSlot,needs:saved.needs,aimFinite:Number.isFinite(aimAngle),pointerActive:aimPointer.active};
   });
   assert.deepEqual(gameplayControlsCheck,{slots:8,selected:7,needs:{hydration:61,nutrition:72,charge:83},aimFinite:true,pointerActive:true},'Mouse orientation, eight slots and survival values must be represented in the game snapshot');
+  const streetFurnitureCheck = await page.evaluate(() => {
+    streetFurniturePoints=[{lat:player.lat,lon:player.lng,type:'fountain'}];hydration=40;
+    const promptBefore=(()=>{updateInteractionPrompt();return document.querySelector('#interactionPrompt').textContent})();
+    const used=interactStreetFurniture();
+    const afterFirst={used,hydration,promptBefore};
+    const secondUse=interactStreetFurniture();
+    return {afterFirst,secondUse,hydration};
+  });
+  assert.deepEqual(streetFurnitureCheck,{afterFirst:{used:true,hydration:65,promptBefore:'E · UTILISER FONTAINE'},secondUse:false,hydration:65},'Mapped fountains must restore hydration and enforce a short reuse cooldown');
 
 
   // Explorer navigation must find a clear detour around a blocked straight path
