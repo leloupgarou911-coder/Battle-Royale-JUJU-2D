@@ -167,7 +167,16 @@ function drawInterior(){
  // Paths and park details make mapped green areas feel designed rather than flat fills.
  for(const line of sidewalkLines){if(line.length<2||!geometryVisible(line,bounds))continue;const pts=line.map(v=>project(L.latLng(v[0],v[1])));ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.strokeStyle='rgba(91,91,76,.38)';ctx.lineWidth=4.4;ctx.stroke();ctx.strokeStyle='rgba(244,231,192,.94)';ctx.lineWidth=2.6;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=.7;ctx.setLineDash([2,7]);ctx.stroke();ctx.setLineDash([])}
  for(const poly of greenPolys){if(!geometryVisible(poly,bounds))continue;const pts=poly.map(v=>project(L.latLng(v[0],v[1])));const minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x)),minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y));ctx.save();ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.clip();ctx.strokeStyle='rgba(232,240,203,.28)';ctx.lineWidth=1.2;for(let x=minX+12;x<maxX;x+=34){ctx.beginPath();ctx.moveTo(x,minY);ctx.lineTo(x,maxY);ctx.stroke()}ctx.restore()}
- for(const p of crossingPoints){if(!bounds.contains(L.latLng(p[0],p[1])))continue;const q=project(L.latLng(p[0],p[1]));ctx.save();ctx.translate(q.x,q.y);ctx.fillStyle='rgba(250,250,235,.88)';for(let k=-2;k<=2;k++)ctx.fillRect(k*5-1,-7,2,14);ctx.restore()}
+ for(const p of crossingPoints){
+  const location=L.latLng(p[0],p[1]);if(!bounds.contains(location))continue;
+  const q=project(location);let nearest=null,nearestDistance=Infinity;
+  for(const line of roadLines){for(let i=0;i<line.length-1;i++){const d=segmentDistance(location,line[i],line[i+1]);if(d<nearestDistance){nearestDistance=d;nearest={a:project(L.latLng(line[i][0],line[i][1])),b:project(L.latLng(line[i+1][0],line[i+1][1])),road:line}}}}
+  let dx=1,dy=0,halfWidth=7;
+  if(nearest&&nearestDistance<18){dx=nearest.b.x-nearest.a.x;dy=nearest.b.y-nearest.a.y;const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;const roadClass=nearest.road.class||'residential';halfWidth=({motorway:12,trunk:11,primary:10,secondary:9,tertiary:8,residential:7,service:5})[roadClass]||7}
+  const px=-dy,py=dx;ctx.save();ctx.lineCap='butt';ctx.strokeStyle=mapStyle==='cyber'?'rgba(141,250,255,.95)':'rgba(250,250,235,.92)';ctx.lineWidth=3.2;
+  for(let k=-3;k<=3;k++){const along=k*4.2,cx=q.x+dx*along,cy=q.y+dy*along;ctx.beginPath();ctx.moveTo(cx-px*halfWidth,cy-py*halfWidth);ctx.lineTo(cx+px*halfWidth,cy+py*halfWidth);ctx.stroke()}
+  ctx.restore();
+ }
  for(const tree of treePoints){
   const pos=L.latLng(tree.lat,tree.lon);if(!bounds.contains(pos))continue;
   const q=project(pos),seed=Math.abs(Math.floor(tree.lat*100000)+Math.floor(tree.lon*100000)),height=Number(tree.height)||0,crown=Math.max(4,Math.min(10,5+height*.12+(seed%3))),evergreen=tree.leaf_type==='needleleaved'||tree.leaf_cycle==='evergreen',palette=evergreen?['#245747','#326b58','#477b62']:['#286747','#397b4d','#56834b','#477e67'],base=palette[seed%palette.length],dark=mapStyle==='cyber'?'#17675c':base,light=mapStyle==='cyber'?'#55c8a0':'rgba(173,207,125,.72)';
