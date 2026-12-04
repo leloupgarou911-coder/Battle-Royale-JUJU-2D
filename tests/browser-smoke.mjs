@@ -437,7 +437,7 @@ try {
   assert.deepEqual(competitionCheck.afterFirst, { bots: 1, score: 1, botScore: 0 }, 'Scanning should award one point without removing the explorer bot');
   assert.deepEqual(competitionCheck.afterCooldownCheck, { bots: 1, score: 1 }, 'A bot signal cannot be scanned repeatedly during its cooldown');
 
-  // Interior navigation: bots must open a doorway encountered on their room path.
+  // Building doors use stable OSM identity, not transient array positions.\n  const stableDoorCheck = await page.evaluate(() => {\n    const savedMeta=buildingMeta,savedPolys=buildingPolys,savedStates=buildingDoorStates;\n    buildingMeta=[{osmType:'way',osmId:8123},{osmType:'relation',osmId:91}];\n    buildingPolys=[[[35.1,-0.6],[35.1,-0.599],[35.101,-0.599],[35.101,-0.6],[35.1,-0.6]],[[35.2,-0.6],[35.2,-0.599],[35.201,-0.599],[35.201,-0.6],[35.2,-0.6]]];\n    buildingDoorStates={'way:8123':false};\n    const key=buildingDoorKey(0),closed=!buildingDoorIsOpen(0);\n    buildingMeta.unshift({osmType:'way',osmId:777});buildingPolys.unshift([[35,-0.6],[35,-0.599],[35.001,-0.599],[35.001,-0.6],[35,-0.6]]);\n    const stillClosed=!buildingDoorIsOpen(1),otherOpen=buildingDoorIsOpen(0);\n    buildingMeta=savedMeta;buildingPolys=savedPolys;buildingDoorStates=savedStates;\n    return {key,closed,stillClosed,otherOpen};\n  });\n  assert.deepEqual(stableDoorCheck,{key:'way:8123',closed:true,stillClosed:true,otherOpen:true},'Door state must follow the OSM building identity when map array order changes');\n\n  // Interior navigation: bots must open a doorway encountered on their room path.
   const interiorDoorCheck = await page.evaluate(() => {
     const bot = {insideBuilding:0,interiorDoors:{}};
     const opened = botOpenInteriorDoor(bot,.5,.19,{type:'maison'});
