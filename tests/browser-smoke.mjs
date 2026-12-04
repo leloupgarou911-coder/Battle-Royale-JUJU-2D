@@ -123,10 +123,10 @@ try {
   assert.ok(neonTiles.some(url=>url.includes('tile.openstreetmap.org')), 'NEON mode must use a drawn cartographic basemap');
   assert.ok(neonTiles.every(url=>!url.includes('World_Imagery')), 'NEON mode must not use satellite imagery');
   assert.equal(await page.locator('#map .leaflet-control-zoom').count(),0,'Zoom controls must be hidden during a match');
-  assert.equal(await page.evaluate(()=>window.__jujuMap.getZoom()),19,'Gameplay must use the closer fixed camera distance');
+  assert.equal(await page.evaluate(()=>window.__jujuMap.getZoom()),20,'Gameplay must use the closer fixed camera distance so buildings and streets are larger');
   await page.keyboard.press('-');
   await page.keyboard.press('+');
-  assert.equal(await page.evaluate(()=>window.__jujuMap.getZoom()),19,'Gameplay zoom shortcuts must not change the locked view');
+  assert.equal(await page.evaluate(()=>window.__jujuMap.getZoom()),20,'Gameplay zoom shortcuts must not change the locked view');
 
   assert.equal(await page.locator('#players').textContent(),'1','A match must start with no bots already spawned');
   assert.equal(await page.locator('#inventorySlots .slot').count(),8,'Inventory must expose eight selectable slots');
