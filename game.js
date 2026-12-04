@@ -142,6 +142,17 @@ function botInteriorExitReached(bot){return !!bot.interiorExiting&&Math.hypot(.5
 function botPlanInteriorRoute(bot,meta,start,preferred=null){
  const safeStart=interiorBlocked(start.x,start.y,meta,true)?nearestInteriorWalkable(start.x,start.y,meta,true):start;
  const seen=Array.isArray(bot.interiorVisited)?bot.interiorVisited:[];
+ // A requested destination (especially the building exit) must not be
+ // replaced by a more distant exploration sample merely because it scores
+ // higher. Keep the route deterministic and honor remembered destinations.
+ if(preferred&&!interiorBlocked(preferred.x,preferred.y,meta,true)){
+  const route=interiorPath(safeStart,preferred,meta);
+  if(route.length>1){
+   const key=Math.round(preferred.x*20)+','+Math.round(preferred.y*20);
+   bot.interiorVisited=[...seen.filter(item=>item!==key),key].slice(-12);
+   return{goal:preferred,route,start:safeStart};
+  }
+ }
  const candidates=[];
  if(preferred)candidates.push(preferred);
  const samples=[[.18,.18],[.5,.16],[.82,.18],[.18,.5],[.5,.5],[.82,.5],[.18,.82],[.5,.84],[.82,.82],[.34,.3],[.68,.3],[.34,.7],[.68,.7]];
