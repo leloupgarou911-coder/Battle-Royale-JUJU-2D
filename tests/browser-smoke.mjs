@@ -538,6 +538,19 @@ try {
     return {firstRemembered:bot.interiorFloorVisited.some(k=>k.startsWith('0:')),secondRemembered:bot.interiorFloorVisited.some(k=>k.startsWith('1:')),distinctFloors:new Set(bot.interiorFloorVisited.map(k=>k.split(':')[0])).size,hasRoutes:first.route.length>0&&second.route.length>0};
   });
   assert.deepEqual(floorMemoryCheck,{firstRemembered:true,secondRemembered:true,distinctFloors:2,hasRoutes:true},'Indoor exploration memory must distinguish identical room coordinates on different floors');
+  const stairTransitionCheck = await page.evaluate(() => {
+    const meta={type:'maison',variant:0,levels:3},stair=botStairPosition(meta),bot={floor:0,floorGoal:2,roomX:(stair.x-.5)/.4,roomY:(stair.y-.5)/.4,interiorPath:[]};
+    const first=botTryInteriorStairTransition(bot,meta),firstFloor=bot.floor;
+    const blockedRepeat=botTryInteriorStairTransition(bot,meta);
+    bot.roomX=(stair.x+.2-.5)/.4;bot.roomY=(stair.y-.5)/.4;
+    botTryInteriorStairTransition(bot,meta);
+    bot.roomX=(stair.x-.5)/.4;bot.roomY=(stair.y-.5)/.4;
+    const second=botTryInteriorStairTransition(bot,meta),secondFloor=bot.floor;
+    const blockedAtGoal=botTryInteriorStairTransition(bot,meta);
+    return {first,firstFloor,blockedRepeat,second,secondFloor,blockedAtGoal};
+  });
+  assert.deepEqual(stairTransitionCheck,{first:true,firstFloor:1,blockedRepeat:false,second:true,secondFloor:2,blockedAtGoal:false},'Indoor bots must advance one floor per stair visit without oscillating on the landing');
+
 
   const restoredBotMemory = await page.evaluate(() => restoreBotMemory({visited:[{lat:1,lng:2},{lat:'bad',lng:3}],visitedBuildings:[4,8,-1,2.5],stuck:99}));
   assert.deepEqual(restoredBotMemory,{visited:[{lat:1,lng:2}],visitedBuildings:[4,8],stuck:10},'Restoring bot memory must preserve validated building history and clamp invalid state');
