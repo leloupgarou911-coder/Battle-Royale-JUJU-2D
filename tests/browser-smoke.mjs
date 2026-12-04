@@ -81,17 +81,9 @@ try {
   assert.equal(await page.locator('.profile-stat').count(), 4);
   await page.locator('#closeProfile').click();
   await page.locator('#playBtn').click();
-  await page.locator('#cityModal.open').waitFor({ state: 'visible' });
-
-  // Regression: letters used by game shortcuts must remain typeable in the city field.
-  await page.locator('#cityInput').fill('');
-  await page.locator('#cityInput').pressSequentially('Oran');
-  assert.equal(await page.locator('#cityInput').inputValue(), 'Oran');
-
-  // The globe selector includes search and reverse-geocoded place details.
-  await page.locator('#pickMapLocation').click();
-  await page.locator('#earthPicker.open').waitFor({state:'visible'});
-  // The globe library loads asynchronously after the picker opens; wait until its click handler is attached.
+  await page.locator('#earthPicker.open').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#cityModal').count(),0,'The redundant city modal must stay removed');
+  // The planet selector is the only start-location screen.
   await page.waitForFunction(() => typeof window.__earthClick === 'function', null, { timeout: 10000 });
   await page.evaluate(()=>window.__earthClick({lat:36.7525,lng:3.042}));
   assert.equal(await page.locator('#confirmEarthLocation').isEnabled(),true);
@@ -101,13 +93,7 @@ try {
   await page.locator('#earthSearchResults button').first().waitFor({state:'visible'});
   await page.locator('#earthSearchResults button').first().click();
   assert.match(await page.locator('#earthCoordinates').textContent(),/Oran|Algeria/);
-
-  await page.locator('#closeEarthPicker').click();
-  await page.locator('#playBtn').click();
-  await page.locator('#cityModal.open').waitFor({state:'visible'});
-  await page.locator('#searchCity').click();
-  await page.locator('.city-result').first().waitFor({ state: 'visible' });
-  await page.locator('.city-result').first().click();
+  await page.locator('#confirmEarthLocation').click();
   await page.locator('body.game-active').waitFor({ state: 'attached' });
   await page.locator('#matchLoading').waitFor({state:'visible'});
   assert.match(await page.locator('#matchLoading').textContent(),/1 KM DE DIAMÈTRE/);
