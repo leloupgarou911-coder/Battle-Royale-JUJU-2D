@@ -162,6 +162,17 @@ function interiorLayout(meta){
  const layout=base[type]||base.immeuble;
  return {walls:layout.walls.map((a,i)=>i===2&&v===1?[a[0],a[1]+.08,a[2],a[3]+.08]:a),furniture:layout.furniture.map((a,i)=>v===2&&i===0?[a[0]+.08,a[1],a[2],a[3],a[4]]:a)};
 }
+function interiorRoomLabels(meta){
+ const type=meta?.type||'immeuble';
+ const labels={
+  maison:[['SALON',.24,.28],['CHAMBRE',.76,.25],['CUISINE',.23,.76],['ENTRÉE',.66,.58]],
+  immeuble:[['HALL',.17,.25],['BUREAU',.55,.25],['SALLE',.72,.57],['ACCÈS',.17,.76]],
+  commerce:[['VENTE',.17,.27],['ACCUEIL',.57,.25],['RÉSERVE',.72,.78],['PASSAGE',.17,.76]],
+  hangar:[['ATELIER',.24,.55],['STOCK',.74,.55],['QUAI',.5,.18]],
+  bureau:[['ACCUEIL',.17,.25],['ESPACE DE TRAVAIL',.58,.25],['RÉUNION',.17,.72],['ARCHIVES',.62,.72]]
+ };
+ return (labels[type]||labels.immeuble).map(([name,x,y])=>({name,x,y}));
+}
 function nearestInteriorWalkable(x,y,meta,doorsPassable=false){
  let best=null,bestD=Infinity;for(let gy=2;gy<=18;gy++)for(let gx=2;gx<=18;gx++){const px=gx/20,py=gy/20;if(interiorBlocked(px,py,meta,doorsPassable))continue;const d=(px-x)*(px-x)+(py-y)*(py-y);if(d<bestD){bestD=d;best={x:px,y:py}}}return best||{x:.5,y:.5};
 }
@@ -249,6 +260,14 @@ function drawInterior(){
  for(let wi=0;wi<layout.walls.length;wi++){const wall=layout.walls[wi],[x1,y1,x2,y2]=wall,dx=x2-x1,dy=y2-y1,open=interiorDoorOpen(wi)||bots.some(b=>b.insideBuilding===interior.index&&!!b.interiorDoors?.[wi]);for(const [lo,hi] of (open?[[0,.39],[.61,1]]:[[0,1]])){ctx.beginPath();ctx.moveTo(ox+mw*fit*(x1+dx*lo),oy+mh*fit*(y1+dy*lo));ctx.lineTo(ox+mw*fit*(x1+dx*hi),oy+mh*fit*(y1+dy*hi));ctx.stroke()}if(!open){const mx=ox+mw*fit*(x1+dx*.5),my=oy+mh*fit*(y1+dy*.5);ctx.strokeStyle='#b88956';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx+10,my+6);ctx.stroke();ctx.strokeStyle='#786b5b';ctx.lineWidth=thick}}
  // Furniture is generated per room plan, with collision rectangles shared by player and bots.
  for(const item of layout.furniture){const [fx,fy,fw,fh,color]=item;ctx.fillStyle=color;ctx.fillRect(ox+mw*fit*fx,oy+mh*fit*fy,mw*fit*fw,mh*fit*fh);ctx.strokeStyle='rgba(255,239,211,.35)';ctx.lineWidth=1;ctx.strokeRect(ox+mw*fit*fx,oy+mh*fit*fy,mw*fit*fw,mh*fit*fh)}
+ // Clear room names help players read the floor plan without changing its walkable geometry.
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 9px system-ui';
+ for(const room of interiorRoomLabels(meta)){
+  const rx=ox+mw*fit*room.x,ry=oy+mh*fit*room.y,labelW=Math.min(112,Math.max(38,room.name.length*5.8+12));
+  ctx.fillStyle='rgba(35,43,43,.72)';ctx.beginPath();ctx.roundRect(rx-labelW/2,ry-8,labelW,16,5);ctx.fill();
+  ctx.fillStyle='#fff0d1';ctx.fillText(room.name,rx,ry, labelW-6);
+ }
+ ctx.textAlign='start';ctx.textBaseline='alphabetic';
  // Shared stairwell landing: repeated treads, side rails and an up/down direction marker.
  ctx.fillStyle='#625746';ctx.fillRect(ox+mw*fit*.76,oy+mh*fit*.72,mw*fit*.19,mh*fit*.22);
  ctx.strokeStyle='#e4d4b8';ctx.lineWidth=2;for(let k=0;k<6;k++){const sx=ox+mw*fit*(.775+k*.026),sy=oy+mh*fit*(.735+k*.027);ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+mw*fit*.13,sy);ctx.stroke()}
