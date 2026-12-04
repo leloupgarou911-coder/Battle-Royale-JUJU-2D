@@ -14,8 +14,8 @@ const visualFixture = [
   {type:'way',id:91003,tags:{leisure:'park',name:'Visual test park'},geometry:[{lat:35.69716,lon:-0.63097},{lat:35.69716,lon:-0.63062},{lat:35.69734,lon:-0.63062},{lat:35.69734,lon:-0.63097},{lat:35.69716,lon:-0.63097}]},
   {type:'way',id:91004,tags:{highway:'tertiary',name:'Test Avenue'},geometry:[{lat:35.69694,lon:-0.63105},{lat:35.69694,lon:-0.63055}]},
   {type:'way',id:91005,tags:{highway:'footway'},geometry:[{lat:35.69718,lon:-0.63090},{lat:35.69729,lon:-0.63068}]},
-  {type:'node',id:91011,lat:35.69720,lon:-0.63088,tags:{natural:'tree',height:'7'}},
-  {type:'node',id:91012,lat:35.69725,lon:-0.63078,tags:{natural:'tree',leaf_type:'broadleaved'}},
+  {type:'node',id:91011,lat:35.69720,lon:-0.63088,tags:{natural:'tree',height:'7',species:'Pinus halepensis',leaf_type:'needleleaved',leaf_cycle:'evergreen',circumference:'0.8'}},
+  {type:'node',id:91012,lat:35.69725,lon:-0.63078,tags:{natural:'tree',leaf_type:'broadleaved',leaf_cycle:'deciduous'}},
   {type:'node',id:91013,lat:35.69727,lon:-0.63068,tags:{natural:'tree'}},
   {type:'node',id:91014,lat:35.69703,lon:-0.63096,tags:{amenity:'bench'}},
   {type:'node',id:91015,lat:35.69704,lon:-0.63061,tags:{amenity:'waste_basket'}},
@@ -266,12 +266,16 @@ try {
   const visualCounts = await page.evaluate(() => ({
     buildings: buildingPolys.length,
     trees: treePoints.length,
+    evergreenTrees: treePoints.filter(tree=>tree.leaf_type==='needleleaved'&&tree.leaf_cycle==='evergreen'&&tree.species==='Pinus halepensis'&&tree.circumference>0).length,
+    deciduousTrees: treePoints.filter(tree=>tree.leaf_type==='broadleaved'&&tree.leaf_cycle==='deciduous').length,
     parks: greenPolys.length,
     furniture: streetFurniturePoints.length,
     roads: roadLines.length
   }));
   assert.ok(visualCounts.buildings >= 2, 'Visual fixture should render multiple building footprints');
   assert.ok(visualCounts.trees >= 3, 'Visual fixture should render several trees');
+  assert.equal(visualCounts.evergreenTrees, 1, 'Mapped evergreen tree attributes must survive OSM parsing');
+  assert.equal(visualCounts.deciduousTrees, 1, 'Mapped deciduous tree attributes must survive OSM parsing');
   assert.ok(visualCounts.parks >= 1, 'Visual fixture should render a park');
   assert.ok(visualCounts.furniture >= 3, 'Visual fixture should render street furniture');
   assert.ok(visualCounts.roads >= 2, 'Visual fixture should render roads and paths');
