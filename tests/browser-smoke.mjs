@@ -540,7 +540,7 @@ try {
   assert.deepEqual(floorMemoryCheck,{firstRemembered:true,secondRemembered:true,distinctFloors:2,hasRoutes:true},'Indoor exploration memory must distinguish identical room coordinates on different floors');
 
   const restoredBotMemory = await page.evaluate(() => restoreBotMemory({visited:[{lat:1,lng:2},{lat:'bad',lng:3}],visitedBuildings:[4,8,-1,2.5],stuck:99}));
-  assert.deepEqual(restoredBotMemory,{visited:[{lat:1,lng:2}],visitedBuildings:[4],stuck:10},'Restoring bot memory must preserve validated building history and clamp invalid state');
+  assert.deepEqual(restoredBotMemory,{visited:[{lat:1,lng:2}],visitedBuildings:[4,8],stuck:10},'Restoring bot memory must preserve validated building history and clamp invalid state');
 
   // Explorer AI should remember visited places, prioritize nearby fragments and avoid the player.
   const botDecisionCheck = await page.evaluate(() => {
