@@ -437,7 +437,28 @@ try {
   assert.deepEqual(competitionCheck.afterFirst, { bots: 1, score: 1, botScore: 0 }, 'Scanning should award one point without removing the explorer bot');
   assert.deepEqual(competitionCheck.afterCooldownCheck, { bots: 1, score: 1 }, 'A bot signal cannot be scanned repeatedly during its cooldown');
 
-  const windowStyleCheck = await page.evaluate(() => ['house','commercial','office','industrial'].map(building=>buildingWindowStyle({tags:{building}})));\n  assert.deepEqual(windowStyleCheck,['domestic','display','grid','clerestory'],'Window geometry should reflect the building category');\n\n  // OSM building tags select distinct facade treatments.\n  const facadeStyleCheck = await page.evaluate(() => ['industrial','shop','office','residential'].map(building=>buildingFacadeStyle({tags:{building},type:building==='shop'?'commerce':building==='industrial'?'hangar':building==='office'?'bureau':'maison'})));\n  assert.deepEqual(facadeStyleCheck,['industrial','shop','office','residential'],'Building facade style should follow OpenStreetMap building classifications');\n\n  // Building doors use stable OSM identity, not transient array positions.\n  const stableDoorCheck = await page.evaluate(() => {\n    const savedMeta=buildingMeta,savedPolys=buildingPolys,savedStates=buildingDoorStates;\n    buildingMeta=[{osmType:'way',osmId:8123},{osmType:'relation',osmId:91}];\n    buildingPolys=[[[35.1,-0.6],[35.1,-0.599],[35.101,-0.599],[35.101,-0.6],[35.1,-0.6]],[[35.2,-0.6],[35.2,-0.599],[35.201,-0.599],[35.201,-0.6],[35.2,-0.6]]];\n    buildingDoorStates={'way:8123':false};\n    const key=buildingDoorKey(0),closed=!buildingDoorIsOpen(0);\n    buildingMeta.unshift({osmType:'way',osmId:777});buildingPolys.unshift([[35,-0.6],[35,-0.599],[35.001,-0.599],[35.001,-0.6],[35,-0.6]]);\n    const stillClosed=!buildingDoorIsOpen(1),otherOpen=buildingDoorIsOpen(0);\n    buildingMeta=savedMeta;buildingPolys=savedPolys;buildingDoorStates=savedStates;\n    return {key,closed,stillClosed,otherOpen};\n  });\n  assert.deepEqual(stableDoorCheck,{key:'way:8123',closed:true,stillClosed:true,otherOpen:true},'Door state must follow the OSM building identity when map array order changes');\n\n  // Match arena: a selected location defines a 1 km diameter play area.
+  const windowStyleCheck = await page.evaluate(() => ['house','commercial','office','industrial'].map(building=>buildingWindowStyle({tags:{building}})));
+  assert.deepEqual(windowStyleCheck,['domestic','display','grid','clerestory'],'Window geometry should reflect the building category');
+
+  // OSM building tags select distinct facade treatments.
+  const facadeStyleCheck = await page.evaluate(() => ['industrial','shop','office','residential'].map(building=>buildingFacadeStyle({tags:{building},type:building==='shop'?'commerce':building==='industrial'?'hangar':building==='office'?'bureau':'maison'})));
+  assert.deepEqual(facadeStyleCheck,['industrial','shop','office','residential'],'Building facade style should follow OpenStreetMap building classifications');
+
+  // Building doors use stable OSM identity, not transient array positions.
+  const stableDoorCheck = await page.evaluate(() => {
+    const savedMeta=buildingMeta,savedPolys=buildingPolys,savedStates=buildingDoorStates;
+    buildingMeta=[{osmType:'way',osmId:8123},{osmType:'relation',osmId:91}];
+    buildingPolys=[[[35.1,-0.6],[35.1,-0.599],[35.101,-0.599],[35.101,-0.6],[35.1,-0.6]],[[35.2,-0.6],[35.2,-0.599],[35.201,-0.599],[35.201,-0.6],[35.2,-0.6]]];
+    buildingDoorStates={'way:8123':false};
+    const key=buildingDoorKey(0),closed=!buildingDoorIsOpen(0);
+    buildingMeta.unshift({osmType:'way',osmId:777});buildingPolys.unshift([[35,-0.6],[35,-0.599],[35.001,-0.599],[35.001,-0.6],[35,-0.6]]);
+    const stillClosed=!buildingDoorIsOpen(1),otherOpen=buildingDoorIsOpen(0);
+    buildingMeta=savedMeta;buildingPolys=savedPolys;buildingDoorStates=savedStates;
+    return {key,closed,stillClosed,otherOpen};
+  });
+  assert.deepEqual(stableDoorCheck,{key:'way:8123',closed:true,stillClosed:true,otherOpen:true},'Door state must follow the OSM building identity when map array order changes');
+
+  // Match arena: a selected location defines a 1 km diameter play area.
   const arenaCheck = await page.evaluate(() => ({radius:ARENA_RADIUS_METERS,duration:MATCH_DURATION_SECONDS,inside:isInsideArena(offset(zoneCenter,499,0)),outside:isInsideArena(offset(zoneCenter,501,0))}));
   assert.deepEqual(arenaCheck,{radius:500,duration:720,inside:true,outside:false},'The match must use a 1 km diameter arena and a 12 minute round');
 
