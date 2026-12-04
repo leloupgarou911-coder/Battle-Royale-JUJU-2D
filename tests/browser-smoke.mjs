@@ -121,6 +121,21 @@ try {
   assert.equal(await page.evaluate(()=>window.__jujuMap.getZoom()),19,'Gameplay zoom shortcuts must not change the locked view');
 
   assert.equal(await page.locator('#players').textContent(),'1','A match must start with no bots already spawned');
+
+  // Explorer navigation must find a clear detour around a blocked straight path
+  // and record the route so the bot does not immediately walk back over it.
+  const navigationCheck = await page.evaluate(() => {
+    const origin = offset(player, 260, 40);
+    const goal = offset(origin, 140, 0);
+    const blocker = offset(origin, 18, 0);
+    const bot = {pos:origin,goal,goalExpires:Date.now()+10000,targetType:'scout',personality:'scout',state:'explore',memory:{visited:[],stuck:0}};
+    obstacles = [blocker]; loot = []; buildingPolys = [];
+    const next = botNextPosition(bot);
+    const result = {moved:distance(origin,next)>1,clear:!isBlocked(next),progress:distance(next,goal)<distance(origin,goal),remembered:bot.memory.visited.length};
+    obstacles = [];
+    return result;
+  });
+  assert.deepEqual(navigationCheck,{moved:true,clear:true,progress:true,remembered:1},'Bots must choose a safe detour and remember their movement');
   assert.equal(await page.locator('#map').evaluate(el=>el.classList.contains('leaflet-container')),true);
 
 
