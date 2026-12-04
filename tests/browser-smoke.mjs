@@ -469,6 +469,20 @@ try {
   // Match arena: a selected location defines a 1 km diameter play area.
   const arenaCheck = await page.evaluate(() => ({radius:ARENA_RADIUS_METERS,duration:MATCH_DURATION_SECONDS,inside:isInsideArena(offset(zoneCenter,499,0)),outside:isInsideArena(offset(zoneCenter,501,0))}));
   assert.deepEqual(arenaCheck,{radius:500,duration:720,inside:true,outside:false},'The match must use a 1 km diameter arena and a 12 minute round');
+  const leaderboardCheck = await page.evaluate(() => {
+    const previous={score:matchScore,bots};
+    matchScore=3;
+    bots=[{score:4,personality:'scout'},{score:1,personality:'collector'},{score:3,personality:'investigator'}];
+    const ranking=buildMatchRanking().map(({name,score,isPlayer})=>({name,score,isPlayer}));
+    matchScore=previous.score;bots=previous.bots;
+    return ranking;
+  });
+  assert.deepEqual(leaderboardCheck,[
+    {name:'Éclaireur IA 1',score:4,isPlayer:false},
+    {name:'Toi',score:3,isPlayer:true},
+    {name:'Observateur IA 3',score:3,isPlayer:false},
+    {name:'Collecteur IA 2',score:1,isPlayer:false}
+  ],'The end-of-match leaderboard must sort scores descending and place the player first on ties');
   const arenaSpawnCheck = await page.evaluate(() => Array.from({length:24},()=>distance(zoneCenter,randomArenaPosition(160,420))).every(d=>d>=160&&d<=420));
   assert.equal(arenaSpawnCheck,true,'Loot and explorer spawn sampling must stay inside the selected arena radius band');
 
