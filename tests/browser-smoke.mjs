@@ -554,6 +554,15 @@ try {
     return result;
   });
   assert.deepEqual(collectorSupplyCheck, { state: 'collect', targetType: 'resource', targetDistance: 70 }, 'Collector explorers should seek useful supplies when no map fragment is nearby');
+  const botSupplyUseCheck = await page.evaluate(() => {
+    const bot = { needs: { hydration: 35, nutrition: 42, charge: 30, health: 55 }, supplies: { water: 1, food: 1, battery: 1, bandage: 1 } };
+    const result = botManageSupplies(bot);
+    return { needs: Object.fromEntries(Object.entries(result.needs).map(([key,value])=>[key,Math.round(value*100)/100])), supplies: result.supplies };
+  });
+  assert.deepEqual(botSupplyUseCheck, {
+    needs: { hydration: 69.92, nutrition: 76.94, charge: 69.96, health: 74.98 },
+    supplies: { water: 0, food: 0, battery: 0, bandage: 0 }
+  }, 'Bots should automatically consume supplies when their needs fall below thresholds');
   await page.screenshot({ path: 'juju-world-visual-check.png', fullPage: false });
   console.log('VISUAL FIXTURE COUNTS:', JSON.stringify(visualCounts));
 
