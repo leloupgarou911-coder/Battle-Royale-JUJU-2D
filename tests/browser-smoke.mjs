@@ -283,6 +283,19 @@ try {
   assert.equal(visualCounts.gardens, 2, 'Mapped orchard and flowerbed polygons must be classified as garden terrain');
   assert.ok(visualCounts.furniture >= 3, 'Visual fixture should render street furniture');
   assert.ok(visualCounts.roads >= 2, 'Visual fixture should render roads and paths');
+
+  // Competition regression: scanning a nearby explorer awards points but does not delete the bot.
+  const competitionCheck = await page.evaluate(() => {
+    gameEnded = false;
+    matchScore = 0;
+    bots = [{ pos: offset(player, 20, 0), score: 0, lastScanAt: 0, state: 'explore' }];
+    arcadeAction();
+    const afterFirst = { bots: bots.length, score: matchScore, botScore: bots[0]?.score };
+    arcadeAction();
+    return { afterFirst, afterCooldownCheck: { bots: bots.length, score: matchScore } };
+  });
+  assert.deepEqual(competitionCheck.afterFirst, { bots: 1, score: 1, botScore: 0 }, 'Scanning should award one point without removing the explorer bot');
+  assert.deepEqual(competitionCheck.afterCooldownCheck, { bots: 1, score: 1 }, 'A bot signal cannot be scanned repeatedly during its cooldown');
   await page.screenshot({ path: 'juju-world-visual-check.png', fullPage: false });
   console.log('VISUAL FIXTURE COUNTS:', JSON.stringify(visualCounts));
 
