@@ -335,13 +335,15 @@ try {
 
   // Stair navigation: an explorer with a three-floor target advances one floor per landing.
   const stairCheck = await page.evaluate(() => {
+    const meta={type:'maison',variant:0,levels:3};
+    const stair=botStairPosition(meta);
     const bot = {floor:0,floorGoal:2};
-    const first = botStairTransition(bot,{levels:3});
+    const first = botStairTransition(bot,meta);
     const afterFirst = bot.floor;
-    const second = botStairTransition(bot,{levels:3});
-    return {first,afterFirst,second,finalFloor:bot.floor,floorGoal:bot.floorGoal};
+    const second = botStairTransition(bot,meta);
+    return {stairReachable:!!stair&&!interiorBlocked(stair.x,stair.y,meta,true),stairNearLanding:!!stair&&Math.hypot(stair.x-.89,stair.y-.83)<.12,first,afterFirst,second,finalFloor:bot.floor,floorGoal:bot.floorGoal};
   });
-  assert.deepEqual(stairCheck,{first:true,afterFirst:1,second:true,finalFloor:2,floorGoal:2},'Bots must follow their saved floor target through intermediate landings');
+  assert.deepEqual(stairCheck,{stairReachable:true,stairNearLanding:true,first:true,afterFirst:1,second:true,finalFloor:2,floorGoal:2},'Bots must reach an accessible stair landing and follow their saved floor target through intermediate landings');
 
   // Indoor route planning must choose reachable points and avoid furniture.
   const indoorRouteCheck = await page.evaluate(() => {
