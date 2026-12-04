@@ -332,6 +332,16 @@ try {
   });
   assert.deepEqual(interiorDoorCheck,{opened:0,doorState:true},'Explorer bots must open doors along their interior route');
 
+  // Stair navigation: an explorer with a three-floor target advances one floor per landing.
+  const stairCheck = await page.evaluate(() => {
+    const bot = {floor:0,floorGoal:2};
+    const first = botStairTransition(bot,{levels:3});
+    const afterFirst = bot.floor;
+    const second = botStairTransition(bot,{levels:3});
+    return {first,afterFirst,second,finalFloor:bot.floor,floorGoal:bot.floorGoal};
+  });
+  assert.deepEqual(stairCheck,{first:true,afterFirst:1,second:true,finalFloor:2,floorGoal:2},'Bots must follow their saved floor target through intermediate landings');
+
   // Explorer AI should remember visited places, prioritize nearby fragments and avoid the player.
   const botDecisionCheck = await page.evaluate(() => {
     const bot = { pos: offset(player, 250, 0), memory: { visited: [], stuck: 0 }, goal: null, goalExpires: 0 };
