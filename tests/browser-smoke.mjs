@@ -13,6 +13,7 @@ const visualFixture = [
   {type:'way',id:91002,tags:{building:'commercial','building:levels':'3','roof:shape':'flat',colour:'#9aa6ad'},geometry:[{lat:35.69700,lon:-0.63075},{lat:35.69700,lon:-0.63066},{lat:35.69709,lon:-0.63066},{lat:35.69709,lon:-0.63075},{lat:35.69700,lon:-0.63075}]},
   {type:'way',id:91003,tags:{leisure:'park',name:'Visual test park'},geometry:[{lat:35.69716,lon:-0.63097},{lat:35.69716,lon:-0.63062},{lat:35.69734,lon:-0.63062},{lat:35.69734,lon:-0.63097},{lat:35.69716,lon:-0.63097}]},
   {type:'way',id:91018,tags:{landuse:'orchard',name:'Mapped orchard'},geometry:[{lat:35.69735,lon:-0.63097},{lat:35.69735,lon:-0.63082},{lat:35.69743,lon:-0.63082},{lat:35.69743,lon:-0.63097},{lat:35.69735,lon:-0.63097}]},
+  {type:'way',id:91019,tags:{leisure:'flowerbed',name:'Mapped flowerbed'},geometry:[{lat:35.69735,lon:-0.63078},{lat:35.69735,lon:-0.63070},{lat:35.69742,lon:-0.63070},{lat:35.69742,lon:-0.63078},{lat:35.69735,lon:-0.63078}]},
   {type:'way',id:91004,tags:{highway:'tertiary',name:'Test Avenue'},geometry:[{lat:35.69694,lon:-0.63105},{lat:35.69694,lon:-0.63055}]},
   {type:'way',id:91005,tags:{highway:'footway'},geometry:[{lat:35.69718,lon:-0.63090},{lat:35.69729,lon:-0.63068}]},
   {type:'node',id:91011,lat:35.69720,lon:-0.63088,tags:{natural:'tree',height:'7',species:'Pinus halepensis',leaf_type:'needleleaved',leaf_cycle:'evergreen',circumference:'0.8'}},
@@ -279,7 +280,7 @@ try {
   assert.equal(visualCounts.evergreenTrees, 1, 'Mapped evergreen tree attributes must survive OSM parsing');
   assert.equal(visualCounts.deciduousTrees, 1, 'Mapped deciduous tree attributes must survive OSM parsing');
   assert.ok(visualCounts.parks >= 1, 'Visual fixture should render a park');
-  assert.equal(visualCounts.gardens, 1, 'Mapped orchard polygons must be classified as garden terrain');
+  assert.equal(visualCounts.gardens, 2, 'Mapped orchard and flowerbed polygons must be classified as garden terrain');
   assert.ok(visualCounts.furniture >= 3, 'Visual fixture should render street furniture');
   assert.ok(visualCounts.roads >= 2, 'Visual fixture should render roads and paths');
   await page.screenshot({ path: 'juju-world-visual-check.png', fullPage: false });
