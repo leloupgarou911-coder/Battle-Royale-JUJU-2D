@@ -59,7 +59,7 @@ try {
   const neonTiles=await page.evaluate(()=>Object.values(window.__jujuMap._layers).map(layer=>layer._url).filter(Boolean));
   assert.ok(neonTiles.some(url=>url.includes('tile.openstreetmap.org')),'NEON must use a cartographic basemap');
   assert.ok(neonTiles.every(url=>!url.includes('World_Imagery')),'NEON must not use satellite imagery');
-  const counts=await page.evaluate(()=>({buildings:buildingPolys.length,trees:treePoints.length,parks:greenPolys.length,furniture:streetFurniturePoints.length,roads:roadLines.length,roofShapes:[...new Set(buildingMeta.map(meta=>String(meta.tags?.['roof:shape']||'default')))],buildingTypes:[...new Set(buildingMeta.map(meta=>meta.tags?.building||meta.tags?.['building:part']||'unknown'))]}));
+  const counts=await page.evaluate(()=>({buildings:buildingPolys.length,trees:treePoints.length,parks:greenPolys.length,furniture:streetFurniturePoints.length,roads:roadLines.length,crossings:crossingPoints.length,roofShapes:[...new Set(buildingMeta.map(meta=>String(meta.tags?.['roof:shape']||'default')))],buildingTypes:[...new Set(buildingMeta.map(meta=>meta.tags?.building||meta.tags?.['building:part']||'unknown'))]}));
   assert.ok(counts.buildings>=8,'Expected dense neighbourhood with at least eight buildings: '+JSON.stringify(counts));
   assert.ok(counts.roofShapes.length>=5,'Expected varied roof profiles in the dense fixture: '+JSON.stringify(counts.roofShapes));
   assert.ok(counts.buildingTypes.length>=5,'Expected varied building categories in the dense fixture: '+JSON.stringify(counts.buildingTypes));
@@ -67,6 +67,7 @@ try {
   assert.ok(counts.parks>=1,'Expected a park polygon: '+JSON.stringify(counts));
   assert.ok(counts.furniture>=3,'Expected street furniture: '+JSON.stringify(counts));
   assert.ok(counts.roads>=2,'Expected roads and paths: '+JSON.stringify(counts));
+  assert.ok(counts.crossings>=1,'Expected a parsed mapped crossing node: '+JSON.stringify(counts));
   // Spy on actual Canvas fill operations instead of sampling screen pixels:
   // Leaflet's map container can be offset from the fixed game canvas.
   const cyberTerrainFills = await page.evaluate(() => {
