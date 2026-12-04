@@ -109,6 +109,10 @@ try {
   await page.locator('.city-result').first().waitFor({ state: 'visible' });
   await page.locator('.city-result').first().click();
   await page.locator('body.game-active').waitFor({ state: 'attached' });
+  await page.locator('#matchLoading').waitFor({state:'visible'});
+  assert.match(await page.locator('#matchLoading').textContent(),/1 KM DE DIAMÈTRE/);
+  assert.equal(await page.evaluate(()=>ARENA_RADIUS_METERS),500);
+  await page.evaluate(()=>showMatchLoading(false));
   assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('cyber-map')),true);
   assert.equal(await page.locator('#mapStyle').textContent(),'NEON');
   const neonTiles = await page.evaluate(()=>Object.values(window.__jujuMap._layers).map(layer=>layer._url).filter(Boolean));
