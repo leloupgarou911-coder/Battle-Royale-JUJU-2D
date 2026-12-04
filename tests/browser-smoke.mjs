@@ -324,6 +324,14 @@ try {
   assert.deepEqual(competitionCheck.afterFirst, { bots: 1, score: 1, botScore: 0 }, 'Scanning should award one point without removing the explorer bot');
   assert.deepEqual(competitionCheck.afterCooldownCheck, { bots: 1, score: 1 }, 'A bot signal cannot be scanned repeatedly during its cooldown');
 
+  // Interior navigation: bots must open a doorway encountered on their room path.
+  const interiorDoorCheck = await page.evaluate(() => {
+    const bot = {insideBuilding:0,interiorDoors:{}};
+    const opened = botOpenInteriorDoor(bot,.5,.19,{type:'maison'});
+    return {opened,doorState:bot.interiorDoors[0]===true};
+  });
+  assert.deepEqual(interiorDoorCheck,{opened:0,doorState:true},'Explorer bots must open doors along their interior route');
+
   // Explorer AI should remember visited places, prioritize nearby fragments and avoid the player.
   const botDecisionCheck = await page.evaluate(() => {
     const bot = { pos: offset(player, 250, 0), memory: { visited: [], stuck: 0 }, goal: null, goalExpires: 0 };
