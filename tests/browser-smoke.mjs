@@ -61,6 +61,14 @@ await page.route('https://api.open-meteo.com/**', route => route.fulfill({
 }));
 await page.route('https://{s}.tile.openstreetmap.org/**', route => route.abort());
 
+async function choosePlanetStart(page,lat=35.6971,lng=-0.6308){
+  await page.locator('#playBtn').click();
+  await page.locator('#earthPicker.open').waitFor({state:'visible'});
+  await page.waitForFunction(()=>typeof window.__earthClick==='function',null,{timeout:10000});
+  await page.evaluate(({lat,lng})=>window.__earthClick({lat,lng}),{lat,lng});
+  await page.locator('#confirmEarthLocation').click();
+}
+
 try {
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   try { await page.waitForFunction(() => window.L && document.querySelector('#map.leaflet-container'), null, { timeout: 20000 }); } catch (error) { throw new Error('Leaflet/game initialization timed out. Page errors: ' + pageErrors.join(' | ') + '. ' + error.message); }
@@ -180,15 +188,16 @@ try {
   await page.waitForTimeout(6000);
   let autosaved = await page.evaluate(() => JSON.parse(localStorage.getItem('juju-world-saves-v2') || '[]'));
   assert.ok(autosaved[0]?.data, 'Expected periodic autosave during active gameplay');
-  // Nominatim requests must time out cleanly and release the search button.
+  // Planet search must recover cleanly when both geocoders are unavailable.
   await page.locator('#locate').click();
+  await page.locator('#earthPicker.open').waitFor({state:'visible'});
   citySearchMode = 'slow';
-  await page.locator('#cityInput').fill('Very slow location');
-  await page.locator('#searchCity').click();
-  await page.getByText(/Recherche indisponible|City search unavailable/).waitFor({state:'visible',timeout:12000});
-  assert.equal(await page.locator('#searchCity').isDisabled(), false);
+  await page.locator('#earthSearchInput').fill('Very slow location');
+  await page.locator('#earthSearchForm').evaluate(form=>form.requestSubmit());
+  await page.getByText(/Recherche indisponible|Location search unavailable/).waitFor({state:'visible',timeout:12000});
+  assert.equal(await page.locator('#earthSearchButton').isDisabled(), false);
   citySearchMode = 'normal';
-  await page.locator('#closeModal').click();
+  await page.locator('#closeEarthPicker').click();
 
   const savedSnapshot = await page.evaluate(() => {
     bots = [{pos:offset(player,80,30),score:2,personality:'collector',state:'collect',lastScanAt:123,targetType:'fragment',goal:offset(player,100,50),goalExpires:Date.now()+3000,memory:{visited:[{lat:player.lat,lng:player.lng}],stuck:1}}];
@@ -272,10 +281,7 @@ try {
   assert.ok(settingsBox && settingsBox.y >= 0 && settingsBox.y + settingsBox.height <= 500, 'Settings dialog should fit or scroll within a short mobile viewport');
   await page.locator('#movementLayout').selectOption('zqsd');
   await page.locator('#saveSettings').click();
-  await page.locator('#playBtn').click();
-  await page.locator('#cityInput').fill('Oran');
-  await page.locator('#searchCity').click();
-  await page.locator('.city-result').first().click();
+  await choosePlanetStart(page);
   await page.setViewportSize({ width: 390, height: 844 });
   const up = page.locator('.mobile-pad [data-dir=up]');
   await up.waitFor({ state: 'visible' });
@@ -288,30 +294,21 @@ try {
   // Fallback endpoint: the primary service fails, the secondary one succeeds.
   overpassMode = 'fail-first';
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('#playBtn').click();
-  await page.locator('#cityInput').fill('Oran');
-  await page.locator('#searchCity').click();
-  await page.locator('.city-result').first().click();
+  await choosePlanetStart(page);
   await page.waitForFunction(() => document.querySelector('[data-world-status]')?.textContent.includes('Carte prête'), null, { timeout: 15000 });
   assert.ok(overpassCalls.some(url => url.includes('overpass.private.coffee')), 'Expected independent secondary Overpass endpoint to be used');
 
   // If the first two independent services fail, the third must be tried.
   overpassMode = 'fail-first-two';
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('#playBtn').click();
-  await page.locator('#cityInput').fill('Oran');
-  await page.locator('#searchCity').click();
-  await page.locator('.city-result').first().click();
+  await choosePlanetStart(page);
   await page.waitForFunction(() => document.querySelector('[data-world-status]')?.textContent.includes('Carte prête'), null, { timeout: 15000 });
   assert.ok(overpassCalls.some(url => url.includes('maps.mail.ru')), 'Expected third independent Overpass endpoint to be used');
 
   // Total outage must expose a working retry control; the next attempt recovers.
   overpassMode = 'fail-all';
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('#playBtn').click();
-  await page.locator('#cityInput').fill('Oran');
-  await page.locator('#searchCity').click();
-  await page.locator('.city-result').first().click();
+  await choosePlanetStart(page);
   const retry = page.locator('[data-world-retry]');
   await retry.waitFor({ state: 'visible', timeout: 20000 });
   overpassMode = 'normal';
@@ -321,10 +318,7 @@ try {
   // Visual fixture: exercise the real renderer with representative mapped features.
   overpassMode = 'visual-fixture';
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.locator('#playBtn').click();
-  await page.locator('#cityInput').fill('Oran');
-  await page.locator('#searchCity').click();
-  await page.locator('.city-result').first().click();
+  await choosePlanetStart(page);
   await page.waitForFunction(() => document.querySelector('[data-world-status]')?.textContent.includes('Carte prête'), null, { timeout: 15000 });
   await page.waitForTimeout(800);
   const visualCounts = await page.evaluate(() => ({
