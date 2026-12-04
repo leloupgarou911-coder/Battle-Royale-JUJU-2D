@@ -173,6 +173,8 @@ try {
   assert.equal(savedSnapshot.bots[0].state, 'collect', 'Save data must preserve explorer bot state');
   assert.equal(savedSnapshot.bots[0].personality, 'collector', 'Save data must preserve explorer bot personality');
   assert.equal(savedSnapshot.bots[0].memory.visited.length, 1, 'Save data must preserve bot exploration memory');
+  const restoredInteriorMemory = await page.evaluate(() => restoreInteriorVisited(['18,18','invalid','2,3','4,5']));
+  assert.deepEqual(restoredInteriorMemory,['18,18','2,3','4,5'],'Loading a save must retain valid interior exploration memory and reject malformed keys');
   // Multiple slots are usable from the in-game manager and backups can move between devices.
   await page.locator('#manageSavesBtn').click();
   try {
