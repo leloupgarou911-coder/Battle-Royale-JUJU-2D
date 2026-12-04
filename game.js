@@ -108,8 +108,31 @@ function drawBuilding(poly,index){
  }else if(shape==='shed'){ctx.strokeStyle='rgba(255,255,255,.22)';for(let k=1;k<4;k++){ctx.beginPath();ctx.moveTo(center.x+dx-16,center.y+dy-10+k*5);ctx.lineTo(center.x+dx+16,center.y+dy-10+k*5);ctx.stroke()}}
  if(shape==='flat'){ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=2;ctx.strokeRect(center.x+dx-5,center.y+dy-4,10,8)}
  ctx.restore();
- // Small rooftop equipment is distinct from the roof outline.
- ctx.fillStyle='#455c63';ctx.fillRect(center.x+dx-3,center.y+dy-3,6,4);
+ // Roof fixtures vary by building use while remaining inside the mapped roof footprint.
+ ctx.save();ctx.beginPath();top.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.clip();
+ const buildingKind=String(tags.building||meta.type||'').toLowerCase();
+ if(['industrial','warehouse','factory','office','commercial','retail'].includes(buildingKind)){
+  for(let unit=0;unit<2;unit++){
+   const ux=center.x+dx+(unit===0?-7:5),uy=center.y+dy-3;
+   ctx.fillStyle='#455c63';ctx.fillRect(ux,uy,5,4);
+   ctx.fillStyle='rgba(220,235,230,.58)';ctx.fillRect(ux+1,uy,3,1);
+   ctx.strokeStyle='rgba(25,39,43,.7)';ctx.lineWidth=.7;ctx.strokeRect(ux,uy,5,4);
+  }
+ }else if(['house','detached','residential','terrace','apartments'].includes(buildingKind)&&shape!=='flat'){
+  const cx=top[0].x*.28+top[1].x*.22+top[2].x*.28+top[3].x*.22;
+  const cy=top[0].y*.28+top[1].y*.22+top[2].y*.28+top[3].y*.22;
+  ctx.fillStyle='rgba(25,32,34,.38)';ctx.fillRect(cx+3,cy-7,5,8);
+  ctx.fillStyle=variant%2?'#8a6252':'#9a7661';ctx.fillRect(cx+2,cy-9,5,8);
+  ctx.strokeStyle='rgba(45,48,44,.8)';ctx.lineWidth=.7;ctx.strokeRect(cx+2,cy-9,5,8);
+ }else{
+  for(let light=0;light<2;light++){
+   const lx=center.x+dx+(light===0?-7:3),ly=center.y+dy-3;
+   ctx.fillStyle='rgba(165,199,197,.7)';ctx.fillRect(lx,ly,5,3);
+   ctx.strokeStyle='rgba(44,61,63,.8)';ctx.lineWidth=.7;ctx.strokeRect(lx,ly,5,3);
+   ctx.beginPath();ctx.moveTo(lx+2.5,ly);ctx.lineTo(lx+2.5,ly+3);ctx.stroke();
+  }
+ }
+ ctx.restore();
 }
 function drawAvatar(p,color,cycle,face,playerChar=false){
  const moving=playerChar&&Object.values(movementKeys()).some(k=>keys[k]),step=moving?Math.sin(cycle)*3.4:0,bob=moving?Math.abs(Math.sin(cycle*2))*1.5:0;
