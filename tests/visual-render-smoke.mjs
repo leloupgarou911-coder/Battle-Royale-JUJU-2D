@@ -82,6 +82,15 @@ try {
     render(); ctx.stroke=original; return strokes;
   });
   assert.ok(roofDetailStrokes>=3,'Expected actual roof ridge/hip detail strokes to be rendered: '+roofDetailStrokes);
+  const rooftopFixtures = await page.evaluate(() => {
+    let fixtures=0; const original=ctx.fillRect.bind(ctx);
+    ctx.fillRect=function(x,y,w,h,...args){
+      if((w===5&&h===4&&this.fillStyle==='#455c63')||(w===5&&h===8&&(this.fillStyle==='#8a6252'||this.fillStyle==='#9a7661'))||(w===5&&h===3&&String(this.fillStyle).includes('165, 199, 197')))fixtures++;
+      return original(x,y,w,h,...args);
+    };
+    render(); ctx.fillRect=original; return fixtures;
+  });
+  assert.ok(rooftopFixtures>=6,'Expected building-specific HVAC units, chimneys and skylights: '+rooftopFixtures);
   const renderedEntrances = await page.evaluate(() => {
     let doors=0; const original=ctx.fillRect.bind(ctx);
     ctx.fillRect=function(x,y,w,h,...args){if(w>=3&&w<=6&&h>=6&&h<=11)doors++;return original(x,y,w,h,...args)};
