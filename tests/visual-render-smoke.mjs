@@ -118,6 +118,13 @@ try {
   });
   assert.ok(streetObjectDetails.lampHeads>=1,'Expected detailed lamp heads with a light housing: '+JSON.stringify(streetObjectDetails));
   assert.ok(streetObjectDetails.outlinedFurniture>=2,'Expected outlined bins and/or transit furniture: '+JSON.stringify(streetObjectDetails));
+  const roomLabelChecks = await page.evaluate(() => ['maison','immeuble','commerce','hangar','bureau'].map(type => ({type,labels:interiorRoomLabels({type})})));
+  for (const entry of roomLabelChecks) {
+    assert.ok(entry.labels.length>=3,'Each interior category should label its rooms: '+entry.type);
+    assert.ok(entry.labels.every(room=>room.name&&room.x>0&&room.x<1&&room.y>0&&room.y<1),'Room labels must remain inside the normalized floor plan: '+entry.type);
+  }
+  assert.ok(roomLabelChecks.find(entry=>entry.type==='maison').labels.some(room=>room.name==='CUISINE'));
+  assert.ok(roomLabelChecks.find(entry=>entry.type==='hangar').labels.some(room=>room.name==='ATELIER'));
   await page.evaluate(()=>setMapStyle('street'));
   const streetTerrainFills = await page.evaluate(() => {
     let fills=0; const original=ctx.fill.bind(ctx);
