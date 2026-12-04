@@ -345,11 +345,13 @@ try {
 
   // Indoor route planning must choose reachable points and avoid furniture.
   const indoorRouteCheck = await page.evaluate(() => {
-    const bot={score:0,interiorVisited:[]},meta={type:'maison',variant:0};
-    const plan=botPlanInteriorRoute(bot,meta,{x:.5,y:.5},{x:.5,y:.19});
-    return {hasRoute:plan.route.length>1,goalReachable:!interiorBlocked(plan.goal.x,plan.goal.y,meta,true),allStepsWalkable:plan.route.every(p=>!interiorBlocked(p.x,p.y,meta,true)),remembersGoal:bot.interiorVisited.length===1};
+    const bot={score:0,interiorVisited:['18,18']},meta={type:'maison',variant:0};
+    const requestedExit={x:.5,y:.19};
+    const plan=botPlanInteriorRoute(bot,meta,{x:.5,y:.5},requestedExit);
+    const end=plan.route.at(-1);
+    return {hasRoute:plan.route.length>1,goalReachable:!interiorBlocked(plan.goal.x,plan.goal.y,meta,true),allStepsWalkable:plan.route.every(p=>!interiorBlocked(p.x,p.y,meta,true)),remembersGoal:bot.interiorVisited.includes('10,4'),honorsRequestedExit:Math.hypot(end.x-requestedExit.x,end.y-requestedExit.y)<.001};
   });
-  assert.deepEqual(indoorRouteCheck,{hasRoute:true,goalReachable:true,allStepsWalkable:true,remembersGoal:true},'Indoor bot routes must avoid furniture and remember explored destinations');
+  assert.deepEqual(indoorRouteCheck,{hasRoute:true,goalReachable:true,allStepsWalkable:true,remembersGoal:true,honorsRequestedExit:true},'Indoor bots must honor the requested exit instead of wandering toward another room');
 
   // Interior exit: a bot leaves only after reaching the doorway target.
   const interiorExitCheck = await page.evaluate(() => ({atDoor:botInteriorExitReached({interiorExiting:true,roomX:0,roomY:(.19-.5)/.4}),awayFromDoor:botInteriorExitReached({interiorExiting:true,roomX:.5,roomY:.5}),notExiting:botInteriorExitReached({interiorExiting:false,roomX:0,roomY:(.19-.5)/.4})}));
