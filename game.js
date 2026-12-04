@@ -173,6 +173,11 @@ function interiorRoomLabels(meta){
  };
  return (labels[type]||labels.immeuble).map(([name,x,y])=>({name,x,y}));
 }
+function interiorRoomNameAt(meta,x,y){
+ const rooms=interiorRoomLabels(meta);let nearest=rooms[0],best=Infinity;
+ for(const room of rooms){const d=(room.x-x)**2+(room.y-y)**2;if(d<best){best=d;nearest=room}}
+ return nearest?.name||'HALL';
+}
 function nearestInteriorWalkable(x,y,meta,doorsPassable=false){
  let best=null,bestD=Infinity;for(let gy=2;gy<=18;gy++)for(let gx=2;gx<=18;gx++){const px=gx/20,py=gy/20;if(interiorBlocked(px,py,meta,doorsPassable))continue;const d=(px-x)*(px-x)+(py-y)*(py-y);if(d<bestD){bestD=d;best={x:px,y:py}}}return best||{x:.5,y:.5};
 }
@@ -277,6 +282,8 @@ function drawInterior(){
  const first=pts[0],last=pts[1]||pts[0];ctx.strokeStyle='#42c5a0';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo((first.x+last.x)/2-9,(first.y+last.y)/2);ctx.lineTo((first.x+last.x)/2+9,(first.y+last.y)/2);ctx.stroke();
  ctx.fillStyle='#bfe9f6';ctx.lineWidth=4;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length],len=Math.hypot(q.x-p.x,q.y-p.y);if(len>26){ctx.beginPath();ctx.moveTo(p.x+(q.x-p.x)*.35,p.y+(q.y-p.y)*.35);ctx.lineTo(p.x+(q.x-p.x)*.65,p.y+(q.y-p.y)*.65);ctx.stroke()}}
  ctx.fillStyle='#f2e4cc';ctx.font='bold 15px system-ui';ctx.fillText(String(meta.type||'BÂTIMENT').toUpperCase()+' • ÉTAGE '+(floor+1)+'/'+floors,x+14,y+20);
+ const currentRoom=interiorRoomNameAt(meta,interior.roomX??.5,interior.roomY??.5);
+ ctx.font='600 11px system-ui';ctx.fillStyle='#f7d77b';ctx.fillText('ZONE : '+currentRoom,x+14,y+40);
  bots.filter(b=>b.insideBuilding===interior.index&&(b.floor||0)===floor).forEach(b=>drawAvatar({x:ox+mw*fit*(.3+(b.roomX||0)*.2),y:oy+mh*fit*(.3+(b.roomY||0)*.2)},'#f35d70',walkCycle*.5,1,false));
  if(!interior.itemCollected){const ix=ox+mw*fit*.34,iy=oy+mh*fit*.72;ctx.fillStyle='#ffcf56';ctx.shadowColor='#ffcf56';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(ix,iy,8,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff4cc';ctx.font='bold 11px system-ui';ctx.fillText('OBJET • E',ix-25,iy-15)}
  drawAvatar({x:ox+mw*fit*(.5+interior.roomX*.4),y:oy+mh*fit*(.5+interior.roomY*.4)},'#38a9ef',walkCycle,heading,true);
