@@ -151,3 +151,80 @@ body.cyber-map #map .leaflet-tile-pane{filter:brightness(.58) saturate(1.55) con
 
 .earth-texture-credit{flex:0 0 auto;padding:5px 18px 9px;text-align:center;color:#6f9bb2;font:9px ui-monospace,monospace;letter-spacing:1.15px;border-top:1px solid #142d40;background:#061321}
 @media(max-width:700px){.earth-texture-credit{font-size:8px;letter-spacing:.55px;padding:5px 8px}}
+
+
+/* HUD clarity pass: keep the playable world visible and tuck technical detail away. */
+.game-active .topbar{height:58px;min-height:58px;padding:0 14px;gap:14px;background:rgba(5,15,25,.82)}
+.game-active .brand{min-width:190px}
+.game-active .stats{gap:26px}
+.game-active .stats b{font-size:16px;font-variant-numeric:tabular-nums}
+.game-active .left-panel,.game-active .right-panel{top:86px;max-height:calc(100vh - 180px);overflow:auto;scrollbar-width:thin;scrollbar-color:#38566b transparent;background:rgba(5,15,25,.78);border-color:#7892a52b;box-shadow:0 8px 26px #0003}
+.game-active .left-panel{width:206px;padding:13px}
+.game-active .right-panel{width:190px;padding:13px}
+.game-active .panel-title{margin:2px 0 9px;font-size:9px;letter-spacing:1.5px}
+.game-active .weapon{margin-bottom:13px;padding:9px;background:#142737}
+.game-active .inventory-help{margin-bottom:10px}
+.game-active .use-item-btn{margin-bottom:12px}
+.objective-heading{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.objective-heading .panel-title{margin:0}
+.objective-heading strong{color:#71e5cd;font-size:12px;font-variant-numeric:tabular-nums}
+.left-panel .objective-copy{margin:7px 0 0;font-size:10px;line-height:1.5;color:#a8bdcc}
+.environment-details{margin-top:14px;border-top:1px solid #ffffff18;padding-top:10px}
+.environment-details summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;color:#8fa9bf;font-size:9px;font-weight:900;letter-spacing:1.1px}
+.environment-details summary::-webkit-details-marker{display:none}
+.environment-details summary:after{content:"＋";color:#62dcca;font-size:15px}
+.environment-details[open] summary:after{content:"−"}
+.environment-details summary span{margin-left:auto;color:#66869b;font-size:8px;font-weight:500;letter-spacing:0;text-transform:none}
+.environment-content{max-height:34vh;overflow:auto;margin-top:9px;padding:8px 9px;border-radius:8px;background:#07131dbb}
+.environment-content p{margin:4px 0;font-size:9px;line-height:1.45;color:#9fb5c6}
+.game-active .mini-map{width:112px;height:112px;margin:8px auto 12px}
+.game-active .zone-clock{font-size:27px;line-height:1.1;color:#e7f7ff}
+.game-active .zone-status{font-size:10px;line-height:1.4}
+.game-active .bottom-hud{left:14px;right:14px;bottom:12px;min-height:54px;height:auto;padding:8px 13px;gap:13px;background:rgba(5,15,25,.86)}
+.game-active .health{width:160px}
+.game-active .hint{font-size:10px}
+.game-active .terrain-readout{display:none}
+.game-active .save-game-btn{padding:8px 10px;font-size:9px}
+.game-active .mode{white-space:nowrap}
+.game-active .interaction-prompt{bottom:82px}
+@media(max-width:760px){
+ .game-active .topbar{top:7px;left:7px;right:7px;height:48px;min-height:48px;padding:0 8px;gap:7px}
+ .game-active .brand{min-width:0;gap:7px}
+ .game-active .logo{width:30px;height:30px;font-size:17px}
+ .game-active .brand strong{font-size:10px}
+ .game-active .brand small{display:none}
+ .game-active .stats{gap:9px}
+ .game-active .stats small{font-size:7px;letter-spacing:.6px}
+ .game-active .stats b{font-size:12px}
+ .game-active .topbar button{padding:7px 8px;font-size:9px}
+ .game-active .left-panel{left:7px;top:auto;bottom:84px;width:min(176px,46vw);max-height:36vh;padding:9px}
+ .game-active .right-panel{right:7px;top:63px;width:min(150px,39vw);max-height:34vh;padding:9px}
+ .game-active .inventory{gap:4px}
+ .game-active .inventory .slot{height:30px;font-size:13px}
+ .game-active .weapon{gap:7px;padding:7px;margin-bottom:9px}
+ .game-active .weapon-icon{width:26px;height:26px}
+ .game-active .weapon b{font-size:10px}
+ .game-active .weapon small{font-size:8px}
+ .game-active .mini-map{width:86px;height:86px;margin:6px auto 8px}
+ .game-active .zone-clock{font-size:21px}
+ .game-active .zone-status{font-size:9px;margin:3px 0 7px}
+ .game-active .route-distance{font-size:8px}
+ .game-active .clear-waypoint{font-size:8px;padding:5px 7px;margin-bottom:5px}
+ .game-active .environment-details{margin-top:8px;padding-top:7px}
+ .game-active .bottom-hud{left:7px;right:7px;bottom:7px;min-height:48px;padding:6px 8px;gap:7px;flex-wrap:nowrap}
+ .game-active .health{width:96px;flex:0 0 96px;gap:4px}
+ .game-active .health span{font-size:8px}
+ .game-active .health b{font-size:9px}
+ .game-active .action-btn{padding:7px 8px;font-size:9px}
+ .game-active .save-game-btn{padding:6px 7px;font-size:8px}
+ .game-active .mode,.game-active .hint{display:none}
+ .game-active .interaction-prompt{bottom:64px}
+}
+@media(max-width:390px){
+ .game-active .stats{gap:6px}
+ .game-active .stats small{font-size:6px}
+ .game-active .topbar button{padding:6px;font-size:8px}
+ .game-active .left-panel{width:156px}
+ .game-active .right-panel{width:132px}
+ .game-active .save-game-btn{font-size:7px;padding:5px}
+}
