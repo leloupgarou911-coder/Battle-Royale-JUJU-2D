@@ -228,6 +228,8 @@ try {
   const restoredInteriorMemory = await page.evaluate(() => restoreInteriorVisited(['18,18','invalid','2,3','4,5']));
   assert.deepEqual(restoredInteriorMemory,['18,18','2,3','4,5'],'Loading a save must retain valid interior exploration memory and reject malformed keys');
   // Multiple slots are usable from the in-game manager and backups can move between devices.
+  // The save controls are intentionally collapsed to reduce HUD clutter.
+  await page.locator('.save-actions > summary').click();
   await page.locator('#manageSavesBtn').click();
   try {
     await page.locator('#saveLibraryModal.open').waitFor({ state: 'visible', timeout: 8000 });
