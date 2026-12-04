@@ -90,7 +90,7 @@ try {
   assert.ok(renderedEntrances>=8,'Expected a visible procedural entrance on each test building: '+renderedEntrances);
   const crosswalkStripes = await page.evaluate(() => {
     let stripes=0; const original=ctx.stroke.bind(ctx);
-    ctx.stroke=function(...args){if(this.lineWidth===3.2)stripes++;return original(...args)};
+    ctx.stroke=function(...args){if(Math.abs(this.lineWidth-3.2)<0.01)stripes++;return original(...args)};
     drawUrbanDetails(); ctx.stroke=original; return stripes;
   });
   assert.ok(crosswalkStripes>=7,'Expected a complete zebra crossing aligned to its nearby road: '+crosswalkStripes);
