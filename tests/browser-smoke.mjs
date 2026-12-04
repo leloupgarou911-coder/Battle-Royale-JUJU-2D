@@ -125,6 +125,10 @@ try {
   assert.equal(await page.evaluate(()=>window.__jujuMap.getZoom()),20,'Gameplay zoom shortcuts must not change the locked view');
 
   assert.equal(await page.locator('#players').textContent(),'1','A match must start with no bots already spawned');
+  assert.equal(await page.locator('.environment-details').count(),1,'Technical environment information must be grouped in one collapsible panel');
+  assert.equal(await page.locator('.environment-details').evaluate(el=>el.open),false,'Technical map details must be collapsed by default');
+  assert.equal(await page.locator('#objectiveProgress').textContent(),'0/5','The objective counter must be visible in the compact HUD');
+  assert.match(await page.locator('.weapon').textContent(),/Aucun équipement.*Sélectionne un objet/,'The equipment panel must show a clear empty state');
   assert.equal(await page.locator('#inventorySlots .slot').count(),8,'Inventory must expose eight selectable slots');
   assert.match(await page.locator('.inventory-help').textContent(),/1–8/,'Inventory instructions must match all eight slots');
   const gameplayControlsCheck = await page.evaluate(() => {
