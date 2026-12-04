@@ -146,11 +146,22 @@ function botPlanInteriorRoute(bot,meta,start,preferred=null){
  // replaced by a more distant exploration sample merely because it scores
  // higher. Keep the route deterministic and honor remembered destinations.
  if(preferred&&!interiorBlocked(preferred.x,preferred.y,meta,true)){
-  const route=interiorPath(safeStart,preferred,meta);
-  if(route.length>1){
-   const key=Math.round(preferred.x*20)+','+Math.round(preferred.y*20);
+  // Route cells use a 0..19 grid, while the walkability sampler uses
+  // twentieths. Snap the requested point to the nearest walkable route cell
+  // so an accessible doorway is not discarded because of grid rounding.
+  let preferredRoute=null,preferredGoal=null,preferredDistance=Infinity;
+  for(let gy=0;gy<20;gy++)for(let gx=0;gx<20;gx++){
+   const point={x:gx/19,y:gy/19};
+   if(interiorBlocked(point.x,point.y,meta,true))continue;
+   const distance=Math.hypot(point.x-preferred.x,point.y-preferred.y);
+   if(distance>=preferredDistance)continue;
+   const route=interiorPath(safeStart,point,meta);
+   if(route.length>1){preferredDistance=distance;preferredGoal=point;preferredRoute=route}
+  }
+  if(preferredRoute){
+   const key=Math.round(preferredGoal.x*20)+','+Math.round(preferredGoal.y*20);
    bot.interiorVisited=[...seen.filter(item=>item!==key),key].slice(-12);
-   return{goal:preferred,route,start:safeStart};
+   return{goal:preferredGoal,route:preferredRoute,start:safeStart};
   }
  }
  const candidates=[];
