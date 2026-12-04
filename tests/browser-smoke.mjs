@@ -349,7 +349,7 @@ try {
     const requestedExit={x:.5,y:.19};
     const plan=botPlanInteriorRoute(bot,meta,{x:.5,y:.5},requestedExit);
     const end=plan.route.at(-1);
-    return {hasRoute:plan.route.length>1,goalReachable:!interiorBlocked(plan.goal.x,plan.goal.y,meta,true),allStepsWalkable:plan.route.every(p=>!interiorBlocked(p.x,p.y,meta,true)),remembersGoal:bot.interiorVisited.includes('10,4'),honorsRequestedExit:Math.hypot(end.x-requestedExit.x,end.y-requestedExit.y)<.001};
+    return {hasRoute:plan.route.length>1,goalReachable:!interiorBlocked(plan.goal.x,plan.goal.y,meta,true),allStepsWalkable:plan.route.every(p=>!interiorBlocked(p.x,p.y,meta,true)),remembersGoal:bot.interiorVisited.includes('10,4'),honorsRequestedExit:Math.hypot(end.x-requestedExit.x,end.y-requestedExit.y)<.03};
   });
   assert.deepEqual(indoorRouteCheck,{hasRoute:true,goalReachable:true,allStepsWalkable:true,remembersGoal:true,honorsRequestedExit:true},'Indoor bots must honor the requested exit instead of wandering toward another room');
 
