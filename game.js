@@ -149,14 +149,17 @@ function botPlanInteriorRoute(bot,meta,start,preferred=null){
   // Route cells use a 0..19 grid, while the walkability sampler uses
   // twentieths. Snap the requested point to the nearest walkable route cell
   // so an accessible doorway is not discarded because of grid rounding.
-  let preferredRoute=null,preferredGoal=null,preferredDistance=Infinity;
+  const routeCandidates=[];
   for(let gy=0;gy<20;gy++)for(let gx=0;gx<20;gx++){
    const point={x:gx/19,y:gy/19};
    if(interiorBlocked(point.x,point.y,meta,true))continue;
-   const distance=Math.hypot(point.x-preferred.x,point.y-preferred.y);
-   if(distance>=preferredDistance)continue;
-   const route=interiorPath(safeStart,point,meta);
-   if(route.length>1){preferredDistance=distance;preferredGoal=point;preferredRoute=route}
+   routeCandidates.push({point,distance:Math.hypot(point.x-preferred.x,point.y-preferred.y)});
+  }
+  routeCandidates.sort((a,b)=>a.distance-b.distance);
+  let preferredRoute=null,preferredGoal=null;
+  for(const candidate of routeCandidates){
+   const route=interiorPath(safeStart,candidate.point,meta);
+   if(route.length>1){preferredGoal=candidate.point;preferredRoute=route;break}
   }
   if(preferredRoute){
    const key=Math.round(preferredGoal.x*20)+','+Math.round(preferredGoal.y*20);
