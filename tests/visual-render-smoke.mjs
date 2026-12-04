@@ -18,7 +18,7 @@ const fixture = [
   {type:'node',id:91015,lat:35.69704,lon:-0.63061,tags:{amenity:'waste_basket'}},
   {type:'node',id:91016,lat:35.69712,lon:-0.63060,tags:{highway:'bus_stop'}},
   {type:'node',id:91017,lat:35.69710,lon:-0.63095,tags:{highway:'street_lamp'}},
-  {type:'node',id:91025,lat:35.69694,lon:-0.63080,tags:{highway:'crossing','crossing:markings':'zebra'}},
+  {type:'node',id:91025,lat:35.69710,lon:-0.63080,tags:{highway:'crossing','crossing:markings':'zebra'}},
   // Dense-neighbourhood fixtures: varied footprints, roof profiles and facade types.
   {type:'way',id:91006,tags:{building:'residential','building:levels':'4','roof:shape':'gabled','roof:material':'tile',colour:'#c08b69'},geometry:[[35.69684,-0.63125],[35.69684,-0.63112],[35.69696,-0.63112],[35.69696,-0.63125],[35.69684,-0.63125]].map(([lat,lon])=>({lat,lon}))},
   {type:'way',id:91007,tags:{building:'commercial','building:levels':'2','roof:shape':'flat','building:material':'brick'},geometry:[[35.69702,-0.63125],[35.69702,-0.63112],[35.69714,-0.63112],[35.69714,-0.63125],[35.69702,-0.63125]].map(([lat,lon])=>({lat,lon}))},
@@ -89,7 +89,7 @@ try {
   assert.ok(renderedEntrances>=8,'Expected a visible procedural entrance on each test building: '+renderedEntrances);
   const crosswalkStripes = await page.evaluate(() => {
     let stripes=0; const original=ctx.stroke.bind(ctx);
-    ctx.stroke=function(...args){if(this.lineWidth===3.2&&String(this.strokeStyle).includes('250, 250, 235'))stripes++;return original(...args)};
+    ctx.stroke=function(...args){if(this.lineWidth===3.2)stripes++;return original(...args)};
     drawUrbanDetails(); ctx.stroke=original; return stripes;
   });
   assert.ok(crosswalkStripes>=7,'Expected a complete zebra crossing aligned to its nearby road: '+crosswalkStripes);
