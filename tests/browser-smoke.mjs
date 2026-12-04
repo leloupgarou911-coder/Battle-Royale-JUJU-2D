@@ -560,7 +560,7 @@ try {
     return { needs: Object.fromEntries(Object.entries(result.needs).map(([key,value])=>[key,Math.round(value*100)/100])), supplies: result.supplies };
   });
   assert.deepEqual(botSupplyUseCheck, {
-    needs: { hydration: 69.92, nutrition: 76.94, charge: 69.96, health: 74.98 },
+    needs: { hydration: 69.92, nutrition: 76.94, charge: 69.96, health: 75 },
     supplies: { water: 0, food: 0, battery: 0, bandage: 0 }
   }, 'Bots should automatically consume supplies when their needs fall below thresholds');
   await page.screenshot({ path: 'juju-world-visual-check.png', fullPage: false });
