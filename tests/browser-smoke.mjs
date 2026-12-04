@@ -544,6 +544,16 @@ try {
     return { fragmentState, remembered, avoidsPlayer: bot.state === 'avoid' && distance(escapeGoal, player) > previousDistance };
   });
   assert.deepEqual(botDecisionCheck, { fragmentState: 'collect', remembered: 1, avoidsPlayer: true }, 'Explorer decision logic must collect, remember and evade appropriately');
+  const collectorSupplyCheck = await page.evaluate(() => {
+    const previousLoot = loot;
+    const bot = { pos: offset(player, 250, 0), personality: 'collector', memory: { visited: [], stuck: 0 }, goal: null, goalExpires: 0 };
+    loot = [{ pos: offset(bot.pos, 70, 0), type: 'water' }, { pos: offset(bot.pos, 95, 0), type: 'food' }];
+    const goal = chooseBotGoal(bot, Date.now());
+    const result = { state: bot.state, targetType: bot.targetType, targetDistance: Math.round(distance(bot.pos, goal)) };
+    loot = previousLoot;
+    return result;
+  });
+  assert.deepEqual(collectorSupplyCheck, { state: 'collect', targetType: 'resource', targetDistance: 70 }, 'Collector explorers should seek useful supplies when no map fragment is nearby');
   await page.screenshot({ path: 'juju-world-visual-check.png', fullPage: false });
   console.log('VISUAL FIXTURE COUNTS:', JSON.stringify(visualCounts));
 
