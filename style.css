@@ -126,3 +126,5 @@ body.cyber-map #map .leaflet-tile-pane{filter:brightness(.58) saturate(1.55) con
 @media(max-width:700px){.earth-picker{padding:8px}.earth-picker-panel{height:94vh;min-height:420px;border-radius:13px}.earth-picker-panel header{padding:16px}.earth-picker-footer{padding:12px;align-items:stretch;flex-direction:column}.earth-picker-footer button{width:100%}.earth-fallback button{display:block;margin:10px auto 0}}
 
 .use-item-btn{width:100%;margin:-9px 0 14px;padding:8px 10px;border:1px solid rgba(76,221,194,.35);border-radius:8px;background:#183c43;color:#aaf5e5;font-size:10px;font-weight:800;letter-spacing:.8px;cursor:pointer}.use-item-btn:disabled{opacity:.35;cursor:not-allowed}.slot{cursor:pointer}.slot:focus-visible,.use-item-btn:focus-visible{outline:2px solid #65e7d0;outline-offset:2px}
+
+.inventory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.slot{min-width:0}
