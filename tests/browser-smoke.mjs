@@ -554,6 +554,16 @@ try {
     return result;
   });
   assert.deepEqual(collectorSupplyCheck, { state: 'collect', targetType: 'resource', targetDistance: 70 }, 'Collector explorers should seek useful supplies when no map fragment is nearby');
+  const needAwareLootCheck = await page.evaluate(() => {
+    const previousLoot = loot;
+    const bot = { pos: offset(player, 250, 0), personality: 'collector', needs: { hydration: 25, nutrition: 100, charge: 100, health: 100 }, memory: { visited: [], stuck: 0 }, goal: null, goalExpires: 0 };
+    loot = [{ pos: offset(bot.pos, 60, 0), type: 'food' }, { pos: offset(bot.pos, 80, 0), type: 'water' }];
+    const goal = chooseBotGoal(bot, Date.now());
+    const result = { targetType: bot.targetType, targetDistance: Math.round(distance(bot.pos, goal)) };
+    loot = previousLoot;
+    return result;
+  });
+  assert.deepEqual(needAwareLootCheck, { targetType: 'resource', targetDistance: 80 }, 'Collectors should prefer a slightly farther resource that addresses an urgent need');
   const botSupplyUseCheck = await page.evaluate(() => {
     const bot = { needs: { hydration: 35, nutrition: 42, charge: 30, health: 55 }, supplies: { water: 1, food: 1, battery: 1, bandage: 1 } };
     const result = botManageSupplies(bot);
