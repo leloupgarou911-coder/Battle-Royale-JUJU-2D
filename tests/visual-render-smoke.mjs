@@ -125,6 +125,12 @@ try {
   }
   assert.ok(roomLabelChecks.find(entry=>entry.type==='maison').labels.some(room=>room.name==='CUISINE'));
   assert.ok(roomLabelChecks.find(entry=>entry.type==='hangar').labels.some(room=>room.name==='ATELIER'));
+  const currentRoomChecks = await page.evaluate(() => ({
+    salon:interiorRoomNameAt({type:'maison'},.24,.28),
+    atelier:interiorRoomNameAt({type:'hangar'},.24,.55),
+    archives:interiorRoomNameAt({type:'bureau'},.62,.72)
+  }));
+  assert.deepEqual(currentRoomChecks,{salon:'SALON',atelier:'ATELIER',archives:'ARCHIVES'},'Interior HUD should identify the room around the player');
   await page.evaluate(()=>setMapStyle('street'));
   const streetTerrainFills = await page.evaluate(() => {
     let fills=0; const original=ctx.fill.bind(ctx);
