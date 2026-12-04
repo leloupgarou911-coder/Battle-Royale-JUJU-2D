@@ -544,6 +544,21 @@ try {
     return { fragmentState, remembered, avoidsPlayer: bot.state === 'avoid' && distance(escapeGoal, player) > previousDistance };
   });
   assert.deepEqual(botDecisionCheck, { fragmentState: 'collect', remembered: 1, avoidsPlayer: true }, 'Explorer decision logic must collect, remember and evade appropriately');
+  const buildingMemoryCheck = await page.evaluate(() => {
+    const bot = { memory: { visited: [], visitedBuildings: [], stuck: 0 } };
+    botRememberBuilding(bot, 7);
+    botRememberBuilding(bot, 12);
+    botRememberBuilding(bot, 7);
+    const remembered = botHasVisitedBuilding(bot, 7);
+    const otherBuilding = botHasVisitedBuilding(bot, 8);
+    const saved = snapshotBots;
+    bots = [{ pos: player, memory: bot.memory, needs: {}, supplies: {} }];
+    const snapshot = snapshotBots()[0].memory.visitedBuildings;
+    bots = [];
+    return { remembered, otherBuilding, snapshot };
+  });
+  assert.deepEqual(buildingMemoryCheck, { remembered: true, otherBuilding: false, snapshot: [12, 7] }, 'Bot building history must avoid repeats and remain saveable');
+
   const collectorSupplyCheck = await page.evaluate(() => {
     const previousLoot = loot;
     const bot = { pos: offset(player, 250, 0), personality: 'collector', memory: { visited: [], stuck: 0 }, goal: null, goalExpires: 0 };
