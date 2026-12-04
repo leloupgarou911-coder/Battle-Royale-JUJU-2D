@@ -43,11 +43,21 @@
   function writeSlots(slots) { return safeWrite(SAVE_KEY, JSON.stringify(slots)); }
   function snapshotGame() {
     return {
-      version:2, savedAt:new Date().toISOString(),
+      version:1, savedAt:new Date().toISOString(),
       player:{lat:player.lat,lng:player.lng},
       zoneCenter:{lat:zoneCenter.lat,lng:zoneCenter.lng},
-      mapCenter:{lat:map.getCenter().lat,lng:map.getCenter().lng}, mapZoom:map.getZoom(),
-      bots:bots.map(b=>({pos:{lat:b.pos.lat,lng:b.pos.lng},health:b.health,insideBuilding:b.insideBuilding,floor:b.floor})),
+      bots:bots.map(b=>({
+        lat:b.pos.lat,lng:b.pos.lng,score:b.score||0,
+        personality:['scout','collector','investigator'].includes(b.personality)?b.personality:'scout',
+        state:b.state||'explore',lastScanAt:b.lastScanAt||0,spawnedAt:b.spawnedAt||Date.now(),
+        targetType:b.targetType||'scout',
+        goal:b.goal?{lat:b.goal.lat,lng:b.goal.lng}:null,goalExpires:b.goalExpires||0,
+        memory:{visited:(b.memory?.visited||[]).filter(v=>Number.isFinite(v.lat)&&Number.isFinite(v.lng)).slice(-18),stuck:Math.max(0,Math.min(10,b.memory?.stuck||0))},
+        insideBuilding:Number.isInteger(b.insideBuilding)?b.insideBuilding:null,
+        roomX:Number.isFinite(b.roomX)?b.roomX:null,roomY:Number.isFinite(b.roomY)?b.roomY:null,
+        floor:Number.isFinite(b.floor)?b.floor:0,interiorTicks:Number.isFinite(b.interiorTicks)?b.interiorTicks:null,
+        interiorGoal:b.interiorGoal||null,interiorPath:Array.isArray(b.interiorPath)?b.interiorPath.slice(0,80):[]
+      })),
       loot:loot.map(o=>({lat:o.pos.lat,lng:o.pos.lng,type:itemCatalog[o.type]?o.type:'bandage'})),
       health,inventory,eliminations,zoneRadius,countdown,
       equipment:Array.isArray(equipment)?equipment.map(v=>itemCatalog[v]?v:null):Array(6).fill(null),
@@ -81,31 +91,15 @@
   function loadSlot(id) {
     const slot=readSlots().find(s=>s.id===id);
     if(!slot || !validSnapshot(slot.data)){notify('Cet emplacement ne contient aucune sauvegarde valide.');return;}
-    if(document.body.classList.contains('game-active')&&activeSlotId!==id)saveToSlot(activeSlotId,true);
     const s=slot.data;
     try {
-      player=L.latLng(s.player.lat,s.player.lng);
-      zoneCenter=L.latLng(s.zoneCenter?.lat??s.player.lat,s.zoneCenter?.lng??s.player.lng);
-      bots=(Array.isArray(s.bots)?s.bots.slice(0,100):[]).map(b=>{const p=b?.pos||b;return p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180?{pos:L.latLng(p.lat,p.lng),health:b.health}:null;}).filter(Boolean);
-      loot=(Array.isArray(s.loot)?s.loot.slice(0,2000):[]).filter(o=>o&&Number.isFinite(o.lat)&&Number.isFinite(o.lng)&&Math.abs(o.lat)<=90&&Math.abs(o.lng)<=180).map(o=>({pos:L.latLng(o.lat,o.lng),type:itemCatalog[o.type]?o.type:'bandage'}));
-      const savedHealth=Number(s.health);health=Number.isFinite(savedHealth)?Math.max(0,Math.min(100,savedHealth)):100;
-      inventory=Math.max(0,Math.min(10000,Number(s.inventory)||0));
-      equipment=Array.isArray(s.equipment)?s.equipment.slice(0,6).map(v=>itemCatalog[v]?v:null):Array(6).fill(null);
-      while(equipment.length<6)equipment.push(null);
-      selectedSlot=Math.max(0,Math.min(5,Number(s.selectedSlot)||0));
-      waypoint=s.waypoint&&Number.isFinite(s.waypoint.lat)&&Number.isFinite(s.waypoint.lng)?L.latLng(s.waypoint.lat,s.waypoint.lng):null;
-      eliminations=Math.max(0,Number(s.eliminations)||0);
-      const savedRadius=Number(s.zoneRadius);zoneRadius=Number.isFinite(savedRadius)?Math.max(100,Math.min(100000,savedRadius)):2500;
-      const savedCountdown=Number(s.countdown);countdown=Number.isFinite(savedCountdown)?Math.max(0,Math.min(86400,savedCountdown)):120;
-      interior=null;gameEnded=false;worldLoaded=false;lastQuery='';
-      const center=s.mapCenter&&Number.isFinite(s.mapCenter.lat)&&Number.isFinite(s.mapCenter.lng)?[s.mapCenter.lat,s.mapCenter.lng]:[player.lat,player.lng];
-      map.setView(center,Math.max(15,Math.min(19,Number(s.mapZoom)||17)));
-      document.body.classList.remove('home-active');document.body.classList.add('game-active');
-      $('#cityModal')?.classList.remove('open');$('#gameOver')?.classList.remove('show');$('#saveLibraryModal')?.classList.remove('open');
-      $('#kills').textContent=String(eliminations);$('#players').textContent=String(bots.length+1);
-      updateInventoryUI();updateHealth();makeZone();render();scheduleGameLoop();
-      activeSlotId=id;lastEliminations=eliminations;
-      requestAnimationFrame(()=>{if(document.body.classList.contains('game-active')){loadWorld(true);loadElevation();}});
+      applyGameSnapshot(s);
+      activeSlotId=id;
+      lastEliminations=eliminations;
+      sessionStartedAt=Date.now();
+      $('#cityModal')?.classList.remove('open');
+      $('#gameOver')?.classList.remove('show');
+      $('#saveLibraryModal')?.classList.remove('open');
       notify('Sauvegarde chargée : '+slot.name+'.');
     } catch(error) { console.error('Save load failed',error);notify('Cette sauvegarde est endommagée ou incompatible.'); }
   }
