@@ -342,6 +342,14 @@ try {
   });
   assert.deepEqual(stairCheck,{first:true,afterFirst:1,second:true,finalFloor:2,floorGoal:2},'Bots must follow their saved floor target through intermediate landings');
 
+  // Indoor route planning must choose reachable points and avoid furniture.
+  const indoorRouteCheck = await page.evaluate(() => {
+    const bot={score:0,interiorVisited:[]},meta={type:'maison',variant:0};
+    const plan=botPlanInteriorRoute(bot,meta,{x:.5,y:.5},{x:.5,y:.19});
+    return {hasRoute:plan.route.length>1,goalReachable:!interiorBlocked(plan.goal.x,plan.goal.y,meta,true),allStepsWalkable:plan.route.every(p=>!interiorBlocked(p.x,p.y,meta,true)),remembersGoal:bot.interiorVisited.length===1};
+  });
+  assert.deepEqual(indoorRouteCheck,{hasRoute:true,goalReachable:true,allStepsWalkable:true,remembersGoal:true},'Indoor bot routes must avoid furniture and remember explored destinations');
+
   // Interior exit: a bot leaves only after reaching the doorway target.
   const interiorExitCheck = await page.evaluate(() => ({atDoor:botInteriorExitReached({interiorExiting:true,roomX:0,roomY:(.19-.5)/.4}),awayFromDoor:botInteriorExitReached({interiorExiting:true,roomX:.5,roomY:.5}),notExiting:botInteriorExitReached({interiorExiting:false,roomX:0,roomY:(.19-.5)/.4})}));
   assert.deepEqual(interiorExitCheck,{atDoor:true,awayFromDoor:false,notExiting:false},'Explorer bots must reach the exit before leaving a building');
