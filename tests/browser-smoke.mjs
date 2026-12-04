@@ -538,6 +538,13 @@ try {
     return {firstRemembered:bot.interiorFloorVisited.some(k=>k.startsWith('0:')),secondRemembered:bot.interiorFloorVisited.some(k=>k.startsWith('1:')),distinctFloors:new Set(bot.interiorFloorVisited.map(k=>k.split(':')[0])).size,hasRoutes:first.route.length>0&&second.route.length>0};
   });
   assert.deepEqual(floorMemoryCheck,{firstRemembered:true,secondRemembered:true,distinctFloors:2,hasRoutes:true},'Indoor exploration memory must distinguish identical room coordinates on different floors');
+  const floorChoiceCheck = await page.evaluate(() => ({
+    first:botChooseInteriorFloor({floor:0,score:0,interiorFloorVisited:['0:1,1','1:2,2','1:3,3','2:4,4']},{levels:4},0),
+    tieBreak:botChooseInteriorFloor({floor:0,score:1,interiorFloorVisited:[]},{levels:4},0),
+    singleFloor:botChooseInteriorFloor({floor:0},{levels:1},0)
+  }));
+  assert.deepEqual(floorChoiceCheck,{first:3,tieBreak:2,singleFloor:0},'Indoor bots must prefer the least-visited accessible floor and use a stable personality tie-break');
+
   const stairTransitionCheck = await page.evaluate(() => {
     const meta={type:'maison',variant:0,levels:3},stair=botStairPosition(meta),bot={floor:0,floorGoal:2,roomX:(stair.x-.5)/.4,roomY:(stair.y-.5)/.4,interiorPath:[]};
     const first=botTryInteriorStairTransition(bot,meta),firstFloor=bot.floor;
