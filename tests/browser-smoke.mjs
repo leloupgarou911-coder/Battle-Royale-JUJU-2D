@@ -705,6 +705,18 @@ try {
   });
   assert.equal(miniMapCullCheck,2,'The minimap should project only nearby bot and loot markers, skipping distant objects before local-coordinate conversion');
 
+  const distantWaypointCullCheck = await page.evaluate(() => {
+    const previousBots=bots,previousLoot=loot,previousWaypoint=waypoint,previousLocal=local,previousDraw=miniMapLastDraw;
+    let localCalls=0;
+    bots=[];loot=[];waypoint=offset(player,1500,0);
+    local=(...args)=>{localCalls++;return previousLocal(...args)};
+    miniMapLastDraw=-Infinity;
+    drawMiniMap();
+    bots=previousBots;loot=previousLoot;waypoint=previousWaypoint;local=previousLocal;miniMapLastDraw=previousDraw;
+    return localCalls;
+  });
+  assert.equal(distantWaypointCullCheck,0,'A waypoint outside the minimap range must not be projected or draw an off-map route');
+
   const nearbySearchCullCheck = await page.evaluate(() => {
     const previousLoot=loot,previousDistance=distance;
     let distanceCalls=0;
