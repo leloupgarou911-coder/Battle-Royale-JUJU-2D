@@ -764,6 +764,9 @@ try {
   });
   assert.deepEqual(botSupplyAllocationCheck,{result:undefined,hydration:92.92,nutrition:92.94,charge:89.96,water:0,food:0,battery:0},'Bot supply updates should mutate the bot state without allocating an unused cloned snapshot');
 
+  const botMovementAnglesCheck = await page.evaluate(() => ({frozen:Object.isFrozen(BOT_STEP_ANGLES),values:[...BOT_STEP_ANGLES]}));
+  assert.deepEqual(botMovementAnglesCheck,{frozen:true,values:[0,.42,-.42,.82,-.82,1.25,-1.25,Math.PI]},'Bot movement should reuse one immutable set of steering angles');
+
   const unchangedSaveWriteCheck = await page.evaluate(() => {
     const slots=readSaveSlots();
     writeSaveSlots(slots);
