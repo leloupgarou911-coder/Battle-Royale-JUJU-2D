@@ -108,7 +108,7 @@ function buildingVisualInfo(meta,index){
 function drawBuilding(poly,index){
  const pts=projectGeometry(poly);if(pts.length<3)return;
  const projectedInfo=projectedGeometryInfo(poly),center=projectedInfo.center,meta=buildingMeta[index]||null,visual=buildingVisualInfo(meta,index),facadeStyle=visual.facadeStyle,windowStyle=visual.windowStyle,variant=visual.variant,zoomFactor=Math.pow(2,map.getZoom()-17),h=Math.max(6,Math.min(56,visual.baseHeight*zoomFactor*.18)),floors=Math.max(1,Math.min(12,visual.levels||Math.round(h/3.2))),dx=h*.8,dy=-h*.85,facade=visual.facade,roofColour=visual.roofColour;
- ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x+4,p.y+7):ctx.moveTo(p.x+4,p.y+7));ctx.closePath();ctx.fillStyle='#07101280';ctx.fill();
+ ctx.beginPath();for(let i=0;i<pts.length;i++){const p=pts[i];if(i===0)ctx.moveTo(p.x+4,p.y+7);else ctx.lineTo(p.x+4,p.y+7)}ctx.closePath();ctx.fillStyle='#07101280';ctx.fill();
  const entranceEdge=projectedInfo.entranceEdge;
  for(let i=0;i<pts.length;i++){
   const p=pts[i],q=pts[(i+1)%pts.length];ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.lineTo(q.x+dx,q.y+dy);ctx.lineTo(p.x+dx,p.y+dy);ctx.closePath();
