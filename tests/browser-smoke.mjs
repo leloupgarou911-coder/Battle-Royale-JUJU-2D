@@ -273,6 +273,16 @@ try {
   const restoredCheckpoint = await page.evaluate(() => ({lat:player.lat,lng:player.lng}));
   assert.ok(Math.abs(restoredCheckpoint.lat-checkpoint.lat)<1e-8, 'Loading the active slot must restore its saved checkpoint, not overwrite it with current state');
 
+  // Restoring a legitimate zero countdown must not reset the match timer.
+  const zeroTimerRestore = await page.evaluate(() => {
+    const snapshot = captureGameSnapshot();
+    snapshot.countdown = 0;
+    snapshot.zoneRadius = 0;
+    applyGameSnapshot(snapshot);
+    return { countdown, zoneRadius };
+  });
+  assert.deepEqual(zeroTimerRestore, { countdown: 0, zoneRadius: 0 }, 'Save restoration must preserve meaningful zero values rather than replacing them with defaults');
+
   // Corrupt entries must be normalized instead of crashing the renderer.
   await page.evaluate(() => {
     const slots = JSON.parse(localStorage.getItem('juju-world-saves-v2'));
