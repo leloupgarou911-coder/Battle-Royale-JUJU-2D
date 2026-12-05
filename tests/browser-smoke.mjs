@@ -716,6 +716,21 @@ try {
   });
   assert.equal(sharedEntranceLookupCheck,0,'The interaction prompt should reuse the entrance already found by render instead of repeating the building search');
 
+  const waypointProjectionReuseCheck = await page.evaluate(() => {
+    const previousProject=project,previousWaypoint=waypoint,previousRevision=projectionRevision;
+    let calls=0;
+    project=(...args)=>{calls++;return previousProject(...args)};
+    waypoint=L.latLng(player.lat+0.0002,player.lng+0.0002);
+    const playerPoint=previousProject(player);
+    drawWaypoint(playerPoint);
+    const firstDrawCalls=calls;
+    drawWaypoint(playerPoint);
+    const secondDrawCalls=calls-firstDrawCalls;
+    project=previousProject;waypoint=previousWaypoint;projectionRevision=previousRevision;
+    return {firstDrawCalls,secondDrawCalls};
+  });
+  assert.deepEqual(waypointProjectionReuseCheck,{firstDrawCalls:1,secondDrawCalls:0},'Waypoint drawing should reuse the player projection and cache the waypoint projection between frames');
+
   const dynamicMarkerProjectionCacheCheck = await page.evaluate(() => {
     const previousProject=project,previousRevision=projectionRevision;
     let calls=0;
