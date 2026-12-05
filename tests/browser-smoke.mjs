@@ -683,12 +683,13 @@ try {
   const botSupplyUseCheck = await page.evaluate(() => {
     const bot = { needs: { hydration: 35, nutrition: 42, charge: 30, health: 55 }, supplies: { water: 1, food: 1, battery: 1, bandage: 1 } };
     const result = botManageSupplies(bot);
-    return { needs: Object.fromEntries(Object.entries(result.needs).map(([key,value])=>[key,Math.round(value*100)/100])), supplies: result.supplies };
+    return { result, needs: Object.fromEntries(Object.entries(bot.needs).map(([key,value])=>[key,Math.round(value*100)/100])), supplies: bot.supplies };
   });
   assert.deepEqual(botSupplyUseCheck, {
+    result: undefined,
     needs: { hydration: 69.92, nutrition: 76.94, charge: 69.96, health: 75 },
     supplies: { water: 0, food: 0, battery: 0, bandage: 0 }
-  }, 'Bots should automatically consume supplies when their needs fall below thresholds');
+  }, 'Bots should automatically consume supplies by updating their state without creating a cloned return snapshot');
   await page.screenshot({ path: 'juju-world-visual-check.png', fullPage: false });
 
   const miniMapCullCheck = await page.evaluate(() => {
