@@ -247,3 +247,24 @@ body.cyber-map #map .leaflet-tile-pane{filter:brightness(.58) saturate(1.55) con
  .game-active .save-actions summary{font-size:7px;padding:6px}
  .game-active .save-actions-menu{min-width:112px}
 }
+
+/* Intermediate desktop widths: prevent HUD crowding between tablet and laptop sizes. */
+@media (min-width:761px) and (max-width:1050px){
+ .game-active .topbar{gap:10px;padding-left:12px;padding-right:12px}
+ .game-active .brand{min-width:148px;gap:8px}
+ .game-active .logo{width:34px;height:34px;font-size:19px}
+ .game-active .brand strong{font-size:12px}
+ .game-active .brand small{font-size:8px;letter-spacing:1px}
+ .game-active .stats{gap:16px}
+ .game-active .stats small{font-size:8px;letter-spacing:.8px}
+ .game-active .stats b{font-size:14px}
+ .game-active .topbar button{padding:8px 9px;font-size:10px}
+ .game-active .left-panel{width:184px;padding:11px}
+ .game-active .right-panel{width:174px;padding:11px}
+ .game-active .bottom-hud{gap:9px;padding-left:11px;padding-right:11px}
+ .game-active .health{width:126px;flex:0 0 126px}
+ .game-active .hint{font-size:9px}
+ .game-active .action-btn{padding:8px 9px;font-size:10px}
+ .game-active .save-actions summary{padding:8px 9px;font-size:8px}
+ .game-active .mode{font-size:9px}
+}
