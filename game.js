@@ -38,6 +38,15 @@ function projectedGeometryBounds(coords){projectGeometry(coords);const cached=pr
 function projectedGeometryInfo(coords){projectGeometry(coords);const cached=projectedGeometryCache.get(coords);if(cached.info)return cached.info;const pts=cached.points,n=pts.length;let x=0,y=0,longest=-1,entranceEdge=-1;const top=new Array(n);for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n],length=Math.hypot(q.x-p.x,q.y-p.y);x+=p.x;y+=p.y;top[i]={x:p.x,y:p.y};if(length>longest){longest=length;entranceEdge=i}}const dx=0,dy=0;cached.info={center:{x:x/n,y:y/n},top,entranceEdge};return cached.info}
 // Stable OSM node records keep their Leaflet coordinate and screen point between frames.
 function projectCoordinate(coord){let cached=projectedCoordinateCache.get(coord);if(!cached){const lat=Array.isArray(coord)?coord[0]:coord.lat,lon=Array.isArray(coord)?coord[1]:(coord.lon??coord.lng);cached={location:L.latLng(lat,lon),revision:-1,point:null};projectedCoordinateCache.set(coord,cached)}if(cached.revision!==projectionRevision){cached.point=project(cached.location);cached.revision=projectionRevision}return cached}
+const treeRenderInfoCache=new WeakMap();
+function treeRenderInfo(tree){
+ let cached=treeRenderInfoCache.get(tree);
+ if(cached)return cached;
+ const seed=Math.abs(Math.floor(tree.lat*100000)+Math.floor(tree.lon*100000)),height=Number(tree.height)||0,circumference=Number(tree.circumference)||0,leafType=String(tree.leaf_type||'').toLowerCase(),leafCycle=String(tree.leaf_cycle||'').toLowerCase(),species=String(tree.species||'').toLowerCase(),evergreen=leafType==='needleleaved'||leafCycle==='evergreen'||/pine|cedar|cypress|fir|spruce|juniper/.test(species),broadleaf=leafType==='broadleaved',crown=Math.max(4,Math.min(12,5+height*.12+(circumference?Math.min(2,circumference*.035):0)+(seed%3))),palette=evergreen?['#245747','#326b58','#477b62']:broadleaf?['#286747','#397b4d','#56834b','#477e67']:['#326b50','#427b55','#56845b','#63865b'];
+ cached={seed,leafCycle,evergreen,crown,palette};
+ treeRenderInfoCache.set(tree,cached);
+ return cached;
+}
 function geometryVisible(coords,bounds){if(!coords||!coords.length)return false;let cachedBounds=geometryBoundsCache.get(coords);if(!cachedBounds){const points=coords.map(v=>L.latLng(v[0],v[1]));cachedBounds=L.latLngBounds(points);geometryBoundsCache.set(coords,cachedBounds)}return bounds.intersects(cachedBounds)}
 function unprojectScreen(dx,dy){const z=scale*Math.pow(2,map.getZoom()-17),a=dx/(z*.72),b=dy/(z*.38);const east=(a+b)/2,north=(b-a)/2;return L.latLng(player.lat+north/111320,player.lng+east/(111320*Math.cos(player.lat*Math.PI/180)))}
 function distance(a,b){const q=local(b,a);return Math.hypot(q.lng,q.north)}
@@ -323,7 +332,7 @@ function drawUrbanDetails(bounds){
  }
  for(const tree of treePoints){
   const projected=projectCoordinate(tree),pos=projected.location;if(!bounds.contains(pos))continue;
-  const q=projected.point,seed=Math.abs(Math.floor(tree.lat*100000)+Math.floor(tree.lon*100000)),height=Number(tree.height)||0,circumference=Number(tree.circumference)||0,leafType=String(tree.leaf_type||'').toLowerCase(),leafCycle=String(tree.leaf_cycle||'').toLowerCase(),species=String(tree.species||'').toLowerCase(),evergreen=leafType==='needleleaved'||leafCycle==='evergreen'||/pine|cedar|cypress|fir|spruce|juniper/.test(species),broadleaf=leafType==='broadleaved',crown=Math.max(4,Math.min(12,5+height*.12+(circumference?Math.min(2,circumference*.035):0)+(seed%3))),palette=evergreen?['#245747','#326b58','#477b62']:broadleaf?['#286747','#397b4d','#56834b','#477e67']:['#326b50','#427b55','#56845b','#63865b'],base=palette[seed%palette.length],dark=mapStyle==='cyber'?'#17675c':base,light=mapStyle==='cyber'?'#55c8a0':(leafCycle==='deciduous'?'rgba(206,190,120,.72)':'rgba(173,207,125,.72)');
+  const q=projected.point,info=treeRenderInfo(tree),seed=info.seed,evergreen=info.evergreen,crown=info.crown,leafCycle=info.leafCycle,palette=info.palette,base=palette[seed%palette.length],dark=mapStyle==='cyber'?'#17675c':base,light=mapStyle==='cyber'?'#55c8a0':(leafCycle==='deciduous'?'rgba(206,190,120,.72)':'rgba(173,207,125,.72)');
   // A compact canopy with several overlapping crowns gives trees more volume at game scale.
   ctx.fillStyle='rgba(17,39,28,.32)';ctx.beginPath();ctx.ellipse(q.x+2,q.y+6,crown+3,crown*.62,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#75583b';ctx.fillRect(q.x-1,q.y+crown*.35,2,Math.max(2,crown*.72));
