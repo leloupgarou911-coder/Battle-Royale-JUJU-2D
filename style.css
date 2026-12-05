@@ -268,3 +268,8 @@ body.cyber-map #map .leaflet-tile-pane{filter:brightness(.58) saturate(1.55) con
  .game-active .save-actions summary{padding:8px 9px;font-size:8px}
  .game-active .mode{font-size:9px}
 }
+
+/* Retry control remains clickable even while the notice container is visually passive. */
+.home-notice .boot-retry{pointer-events:auto;margin-left:8px;padding:6px 9px;border:1px solid #4c8990;border-radius:5px;background:#183e49;color:#e4fbf6;font:inherit;font-weight:700;cursor:pointer}
+.home-notice .boot-retry:disabled{opacity:.65;cursor:wait}
+.home-notice .boot-retry:focus-visible{outline:2px solid #8ce5d7;outline-offset:2px}
