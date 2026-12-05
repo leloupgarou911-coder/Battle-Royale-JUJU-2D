@@ -18,6 +18,7 @@ let equipment=Array(8).fill(null),selectedSlot=0,waypoint=null,activeVehicleInde
 let hydration=100,nutrition=100,charge=100,aimAngle=0,aimPointer={x:innerWidth/2,y:innerHeight/2,active:false};
 let walkCycle=0,heading=0,worldLoaded=false,fetchTimer,lastQuery='',toastTimer;
 const crossingRoadCache=new WeakMap();
+const crossingRenderCache=new WeakMap();
 const ARENA_RADIUS_METERS=500; // 1 km de diamètre autour du point choisi.
 const MATCH_DURATION_SECONDS=12*60;
 let matchReady=false,matchElapsed=0,lastZoneStage=0;
@@ -345,9 +346,13 @@ function drawUrbanDetails(bounds){
   const projected=projectCoordinate(p),location=projected.location;if(!bounds.contains(location))continue;
   const q=projected.point;let cachedRoad=crossingRoadCache.get(p);
   if(cachedRoad===undefined){let best=null,bestDistance=Infinity;for(const line of roadLines){for(let i=0;i<line.length-1;i++){const d=segmentDistance(location,line[i],line[i+1]);if(d<bestDistance){bestDistance=d;best={a:line[i],b:line[i+1],roadClass:line.class||'residential'}}}}cachedRoad=best?{...best,distance:bestDistance}:null;crossingRoadCache.set(p,cachedRoad)}
-  let dx=1,dy=0,halfWidth=7;
-  if(cachedRoad&&cachedRoad.distance<18){const a=projectCoordinate(cachedRoad.a).point,b=projectCoordinate(cachedRoad.b).point;dx=b.x-a.x;dy=b.y-a.y;const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;halfWidth=crossingRoadHalfWidths[cachedRoad.roadClass]||7}
-  const px=-dy,py=dx;ctx.save();ctx.lineCap='butt';ctx.strokeStyle=mapStyle==='cyber'?'rgba(141,250,255,.95)':'rgba(250,250,235,.92)';ctx.lineWidth=3.2;
+  let visual=crossingRenderCache.get(p);
+  if(!visual||visual.revision!==projectionRevision){
+   let dx=1,dy=0,halfWidth=7;
+   if(cachedRoad&&cachedRoad.distance<18){const a=projectCoordinate(cachedRoad.a).point,b=projectCoordinate(cachedRoad.b).point;dx=b.x-a.x;dy=b.y-a.y;const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;halfWidth=crossingRoadHalfWidths[cachedRoad.roadClass]||7}
+   visual={revision:projectionRevision,dx,dy,halfWidth,px:-dy,py:dx};crossingRenderCache.set(p,visual);
+  }
+  const {dx,dy,halfWidth,px,py}=visual;ctx.save();ctx.lineCap='butt';ctx.strokeStyle=mapStyle==='cyber'?'rgba(141,250,255,.95)':'rgba(250,250,235,.92)';ctx.lineWidth=3.2;
   for(let k=-3;k<=3;k++){const along=k*4.2,cx=q.x+dx*along,cy=q.y+dy*along;ctx.beginPath();ctx.moveTo(cx-px*halfWidth,cy-py*halfWidth);ctx.lineTo(cx+px*halfWidth,cy+py*halfWidth);ctx.stroke()}
   ctx.restore();
  }
