@@ -705,6 +705,18 @@ try {
   });
   assert.equal(miniMapCullCheck,2,'The minimap should project only nearby bot and loot markers, skipping distant objects before local-coordinate conversion');
 
+  const nearbySearchCullCheck = await page.evaluate(() => {
+    const previousLoot=loot,previousDistance=distance;
+    let distanceCalls=0;
+    distance=(...args)=>{distanceCalls++;return previousDistance(...args)};
+    loot=[{pos:offset(player,25,0),type:'water'},{pos:offset(player,900,0),type:'food'}];
+    const nearest=nearestLootIndex(70);
+    const calls=distanceCalls;
+    loot=previousLoot;distance=previousDistance;
+    return {nearest,calls};
+  });
+  assert.deepEqual(nearbySearchCullCheck,{nearest:0,calls:1},'Nearby loot lookup must skip distant objects before computing precise distance');
+
   // Intermediate desktop widths must keep the top bar, side panels and bottom actions inside the viewport.
   await page.setViewportSize({width:900,height:720});
   const intermediateHud = await page.evaluate(() => {
