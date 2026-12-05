@@ -744,6 +744,24 @@ try {
   });
   assert.deepEqual(dynamicMarkerProjectionCacheCheck,{calls:2,reusedEntry:true,refreshedPoint:true},'Loot and bot markers should reuse their projected screen point until the map projection changes');
 
+  const promptDomWriteCheck = await page.evaluate(() => {
+    const el=document.getElementById('interactionPrompt');
+    const proto=Object.getPrototypeOf(el),descriptor=Object.getOwnPropertyDescriptor(proto,'textContent');
+    let textWrites=0,classWrites=0;
+    Object.defineProperty(el,'textContent',{configurable:true,get(){return descriptor.get.call(this)},set(value){textWrites++;descriptor.set.call(this,value)}});
+    const originalToggle=el.classList.toggle.bind(el.classList);
+    el.classList.toggle=(...args)=>{classWrites++;return originalToggle(...args)};
+    const initialText=el.textContent,initialVisible=el.classList.contains('visible');
+    setInteractionPrompt(el,initialText,initialVisible);
+    const unchanged={textWrites,classWrites};
+    setInteractionPrompt(el,'TEST INTERACTION PROMPT',true);
+    const changed={textWrites,classWrites,text:el.textContent,visible:el.classList.contains('visible')};
+    delete el.textContent;el.classList.toggle=originalToggle;
+    return {unchanged,changed};
+  });
+  assert.deepEqual(promptDomWriteCheck.unchanged,{textWrites:0,classWrites:0},'Unchanged interaction prompts must not write to the DOM');
+  assert.deepEqual(promptDomWriteCheck.changed,{textWrites:1,classWrites:1,text:'TEST INTERACTION PROMPT',visible:true},'Changed prompts should update only the necessary DOM properties');
+
   const vehicleRenderBufferCheck = await page.evaluate(() => {
     const previousVehicles=vehiclePoints;
     vehiclePoints=[{pos:map.getCenter()}];
