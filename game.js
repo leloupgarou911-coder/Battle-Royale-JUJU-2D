@@ -94,12 +94,20 @@ function renderGround(bounds){
 }
 function buildingFacadeStyle(meta={}){const tags=meta.tags||{},raw=String(tags.building||meta.type||'').toLowerCase();if(['industrial','warehouse','factory','hangar'].includes(raw)||meta.type==='hangar')return 'industrial';if(['retail','commercial','supermarket'].includes(raw)||meta.type==='commerce'||tags.shop||tags.amenity==='marketplace')return 'shop';if(['office','government','public'].includes(raw)||meta.type==='bureau')return 'office';if(['house','detached','residential','apartments','terrace'].includes(raw)||meta.type==='maison')return 'residential';return 'civic'}
 function buildingWindowStyle(meta={}){const tags=meta.tags||{},type=String(tags.building||meta.type||'').toLowerCase();if(['industrial','warehouse','factory','hangar'].includes(type)||meta.type==='hangar')return 'clerestory';if(['retail','commercial','supermarket'].includes(type)||meta.type==='commerce'||tags.shop||tags.amenity==='marketplace')return 'display';if(['office','government','public'].includes(type)||meta.type==='bureau')return 'grid';if(['house','detached','residential','apartments','terrace'].includes(type)||meta.type==='maison')return 'domestic';return 'standard'}
+const buildingVisualCache=[];
+function buildingVisualInfo(meta,index){
+ const cached=buildingVisualCache[index];
+ if(cached&&cached.meta===meta)return cached;
+ const tags=meta?.tags||{},variant=(meta?.variant??index)%6,facadePalette=['#536b70','#806b58','#65717d','#8b7767','#596e62','#77717e'],roofPalette=['#8b6252','#6e777b','#a17b5d','#687b70','#9b8c78','#586b79'];
+ const material=String(tags['building:material']||'').toLowerCase(),roofMaterial=String(tags['roof:material']||'').toLowerCase();
+ const facade=meta?.colour||({brick:'#865e4d',wood:'#806348',concrete:'#8a9292',metal:'#64747a',stone:'#938b7b'}[material])||facadePalette[variant];
+ const roofColour=meta?.roofColour||({tile:'#a45f49',metal:'#657780',concrete:'#8b9290',thatch:'#a58a58',slate:'#596875'}[roofMaterial])||roofPalette[(variant+2)%roofPalette.length];
+ const info={meta,facadeStyle:buildingFacadeStyle(meta||{}),windowStyle:buildingWindowStyle(meta||{}),variant,facade,roofColour,baseHeight:meta?.height||meta?.levels*3.1||8+Math.abs(Math.sin(index*8.12))*17,levels:meta?.levels||0};
+ buildingVisualCache[index]=info;return info;
+}
 function drawBuilding(poly,index){
  const pts=projectGeometry(poly);if(pts.length<3)return;
- const projectedInfo=projectedGeometryInfo(poly),center=projectedInfo.center,meta=buildingMeta[index]||{},tags=meta.tags||{},facadeStyle=buildingFacadeStyle(meta),windowStyle=buildingWindowStyle(meta),variant=(meta.variant??index)%6,zoomFactor=Math.pow(2,map.getZoom()-17),h=Math.max(6,Math.min(56,(meta.height||meta.levels*3.1||8+Math.abs(Math.sin(index*8.12))*17)*zoomFactor*.18)),floors=Math.max(1,Math.min(12,meta.levels||Math.round(h/3.2))),dx=h*.8,dy=-h*.85;
- const facadePalette=['#536b70','#806b58','#65717d','#8b7767','#596e62','#77717e'],roofPalette=['#8b6252','#6e777b','#a17b5d','#687b70','#9b8c78','#586b79'];
- const material=String(tags['building:material']||'').toLowerCase(),facade=meta.colour||({brick:'#865e4d',wood:'#806348',concrete:'#8a9292',metal:'#64747a',stone:'#938b7b'}[material])||facadePalette[variant];
- const roofColour=meta.roofColour||({tile:'#a45f49',metal:'#657780',concrete:'#8b9290',thatch:'#a58a58',slate:'#596875'}[String(tags['roof:material']||'').toLowerCase()])||roofPalette[(variant+2)%roofPalette.length];
+ const projectedInfo=projectedGeometryInfo(poly),center=projectedInfo.center,meta=buildingMeta[index]||null,visual=buildingVisualInfo(meta,index),facadeStyle=visual.facadeStyle,windowStyle=visual.windowStyle,variant=visual.variant,zoomFactor=Math.pow(2,map.getZoom()-17),h=Math.max(6,Math.min(56,visual.baseHeight*zoomFactor*.18)),floors=Math.max(1,Math.min(12,visual.levels||Math.round(h/3.2))),dx=h*.8,dy=-h*.85,facade=visual.facade,roofColour=visual.roofColour;
  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x+4,p.y+7):ctx.moveTo(p.x+4,p.y+7));ctx.closePath();ctx.fillStyle='#07101280';ctx.fill();
  const entranceEdge=projectedInfo.entranceEdge;
  for(let i=0;i<pts.length;i++){
