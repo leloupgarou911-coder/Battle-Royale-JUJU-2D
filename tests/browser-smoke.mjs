@@ -705,6 +705,17 @@ try {
   });
   assert.equal(miniMapCullCheck,2,'The minimap should project only nearby bot and loot markers, skipping distant objects before local-coordinate conversion');
 
+  const sharedEntranceLookupCheck = await page.evaluate(() => {
+    const previousNearest=nearestBuildingEntrance,previousVehicles=vehiclePoints,previousFurniture=streetFurniturePoints;
+    let lookups=0;
+    nearestBuildingEntrance=(...args)=>{lookups++;return previousNearest(...args)};
+    vehiclePoints=[];streetFurniturePoints=[];
+    updateInteractionPrompt(-1,{index:0,distance:10,position:player});
+    nearestBuildingEntrance=previousNearest;vehiclePoints=previousVehicles;streetFurniturePoints=previousFurniture;
+    return lookups;
+  });
+  assert.equal(sharedEntranceLookupCheck,0,'The interaction prompt should reuse the entrance already found by render instead of repeating the building search');
+
   const dynamicMarkerProjectionCacheCheck = await page.evaluate(() => {
     const previousProject=project,previousRevision=projectionRevision;
     let calls=0;
