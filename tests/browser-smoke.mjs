@@ -742,6 +742,22 @@ try {
   console.log('PASS: intermediate desktop HUD layout',JSON.stringify(intermediateHud));
   console.log('VISUAL FIXTURE COUNTS:', JSON.stringify(visualCounts));
 
+  const visibilityPauseCheck = await page.evaluate(() => {
+    const previous = Object.getOwnPropertyDescriptor(document, 'hidden');
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const pausedFrame = animationFrameId;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const resumedFrame = animationFrameId;
+    if (previous) Object.defineProperty(document, 'hidden', previous);
+    else delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+    return { pausedFrame, resumed: resumedFrame !== null };
+  });
+  assert.equal(visibilityPauseCheck.pausedFrame, null, 'Hiding the tab must cancel the active animation frame');
+  assert.equal(visibilityPauseCheck.resumed, true, 'Returning to the visible tab must schedule the game loop again');
+
   assert.deepEqual(pageErrors, [], `Unexpected browser errors: ${pageErrors.join('; ')}`);
   console.log('PASS: start flow, map/elevation, save restore, mobile controls, Overpass fallback, network failure and retry, browser console');
 } finally {
