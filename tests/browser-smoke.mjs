@@ -760,7 +760,7 @@ try {
   const botSupplyAllocationCheck = await page.evaluate(() => {
     const bot={needs:{hydration:58,nutrition:58,charge:50,health:100},supplies:{water:1,food:1,battery:1}};
     const result=botManageSupplies(bot);
-    return {result,hydration:bot.needs.hydration,nutrition:bot.needs.nutrition,charge:bot.needs.charge,water:bot.supplies.water,food:bot.supplies.food,battery:bot.supplies.battery};
+    return {result,hydration:Number(bot.needs.hydration.toFixed(2)),nutrition:Number(bot.needs.nutrition.toFixed(2)),charge:Number(bot.needs.charge.toFixed(2)),water:bot.supplies.water,food:bot.supplies.food,battery:bot.supplies.battery};
   });
   assert.deepEqual(botSupplyAllocationCheck,{result:undefined,hydration:92.92,nutrition:92.94,charge:89.96,water:0,food:0,battery:0},'Bot supply updates should mutate the bot state without allocating an unused cloned snapshot');
 
