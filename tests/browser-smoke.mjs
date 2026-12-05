@@ -756,6 +756,18 @@ try {
   });
   assert.deepEqual(snapshotBoundsCheck,{bots:120,loot:3000,doors:500},'Save snapshots must cap collections to the same safe limits used during restoration');
 
+  const unchangedSaveWriteCheck = await page.evaluate(() => {
+    const slots=readSaveSlots();
+    writeSaveSlots(slots);
+    const original=Storage.prototype.setItem;
+    let writes=0;
+    Storage.prototype.setItem=function(...args){writes++;return original.apply(this,args)};
+    const result=writeSaveSlots(slots);
+    Storage.prototype.setItem=original;
+    return {result,writes};
+  });
+  assert.deepEqual(unchangedSaveWriteCheck,{result:true,writes:0},'Unchanged save slots must not trigger another localStorage write');
+
   const promptDomWriteCheck = await page.evaluate(() => {
     const el=document.getElementById('interactionPrompt');
     let proto=el,descriptor=null;
