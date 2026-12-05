@@ -300,7 +300,8 @@ function drawInterior(){
  drawAvatar({x:ox+mw*fit*(.5+interior.roomX*.4),y:oy+mh*fit*(.5+interior.roomY*.4)},'#38a9ef',walkCycle,heading,true);
  ctx.fillStyle='#d7e9f4';ctx.font='12px system-ui';ctx.fillText('WASD : se déplacer • R : monter • T : descendre • E : objet • F : sortir',20,innerHeight-26);
  ctx.fillStyle='#d7e9f4';ctx.fillText('Escalier : zone en bas à droite du plan',20,innerHeight-44);
-}function drawUrbanDetails(bounds){
+}const crossingRoadHalfWidths={motorway:12,trunk:11,primary:10,secondary:9,tertiary:8,residential:7,service:5};
+function drawUrbanDetails(bounds){
  bounds=bounds||map.getBounds();ctx.save();
  for(const poly of parkingPolys){if(!geometryVisible(poly,bounds))continue;const pts=projectGeometry(poly);ctx.save();ctx.beginPath();for(let i=0;i<pts.length;i++){const p=pts[i];if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)}ctx.closePath();ctx.fillStyle='rgba(39,54,62,.72)';ctx.fill();ctx.strokeStyle='rgba(226,235,231,.72)';ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);const {minX,maxX,minY,maxY}=projectedGeometryBounds(poly);ctx.clip();ctx.strokeStyle='rgba(242,239,218,.72)';ctx.lineWidth=1.4;const stallStep=Math.max(18,(maxX-minX)/80);for(let x=minX+12;x<maxX-4;x+=stallStep){ctx.beginPath();ctx.moveTo(x,minY+4);ctx.lineTo(x,maxY-4);ctx.stroke()}ctx.restore()}
  // Paths and park details make mapped green areas feel designed rather than flat fills.
@@ -315,7 +316,7 @@ function drawInterior(){
   const q=projected.point;let cachedRoad=crossingRoadCache.get(p);
   if(cachedRoad===undefined){let best=null,bestDistance=Infinity;for(const line of roadLines){for(let i=0;i<line.length-1;i++){const d=segmentDistance(location,line[i],line[i+1]);if(d<bestDistance){bestDistance=d;best={a:line[i],b:line[i+1],roadClass:line.class||'residential'}}}}cachedRoad=best?{...best,distance:bestDistance}:null;crossingRoadCache.set(p,cachedRoad)}
   let dx=1,dy=0,halfWidth=7;
-  if(cachedRoad&&cachedRoad.distance<18){const a=project(L.latLng(cachedRoad.a[0],cachedRoad.a[1])),b=project(L.latLng(cachedRoad.b[0],cachedRoad.b[1]));dx=b.x-a.x;dy=b.y-a.y;const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;halfWidth=({motorway:12,trunk:11,primary:10,secondary:9,tertiary:8,residential:7,service:5})[cachedRoad.roadClass]||7}
+  if(cachedRoad&&cachedRoad.distance<18){const a=projectCoordinate(cachedRoad.a).point,b=projectCoordinate(cachedRoad.b).point;dx=b.x-a.x;dy=b.y-a.y;const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;halfWidth=crossingRoadHalfWidths[cachedRoad.roadClass]||7}
   const px=-dy,py=dx;ctx.save();ctx.lineCap='butt';ctx.strokeStyle=mapStyle==='cyber'?'rgba(141,250,255,.95)':'rgba(250,250,235,.92)';ctx.lineWidth=3.2;
   for(let k=-3;k<=3;k++){const along=k*4.2,cx=q.x+dx*along,cy=q.y+dy*along;ctx.beginPath();ctx.moveTo(cx-px*halfWidth,cy-py*halfWidth);ctx.lineTo(cx+px*halfWidth,cy+py*halfWidth);ctx.stroke()}
   ctx.restore();
