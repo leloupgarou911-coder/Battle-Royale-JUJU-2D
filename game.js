@@ -24,7 +24,8 @@ function isInsideArena(point){return distance(zoneCenter,point)<=ARENA_RADIUS_ME
 function setMatchLoadProgress(value,message){const panel=document.getElementById('matchLoading'),bar=document.getElementById('matchLoadBar'),label=document.getElementById('matchLoadLabel'),percent=document.getElementById('matchLoadPercent');if(!panel)return;const n=Math.max(0,Math.min(100,Math.round(value)));if(bar)bar.style.width=n+'%';if(percent)percent.textContent=n+'%';if(label)label.textContent=message||'Préparation de la zone…'}
 function showMatchLoading(show=true){const panel=document.getElementById('matchLoading');if(panel)panel.hidden=!show}
 const scale=3.1; // screen pixels per local metre
-function resize(){const d=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*d;canvas.height=innerHeight*d;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(d,0,0,d,0,0);map.invalidateSize({pan:false});render()}
+function canvasPixelRatio(){const reportedMemory=Number(navigator.deviceMemory)||0;const maxRatio=reportedMemory>0&&reportedMemory<=8?1.25:1.5;return Math.max(1,Math.min(Number(devicePixelRatio)||1,maxRatio))}
+function resize(){const d=canvasPixelRatio();canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(d,0,0,d,0,0);map.invalidateSize({pan:false});render()}
 window.addEventListener('resize',resize);
 function local(p,origin=player){const lat=(p.lat-origin.lat)*111320,lng=(p.lng-origin.lng)*111320*Math.cos(origin.lat*Math.PI/180);return{lng:lng, north:lat}}
 function project(p){const q=map.latLngToContainerPoint(p);return{x:q.x,y:q.y}}
