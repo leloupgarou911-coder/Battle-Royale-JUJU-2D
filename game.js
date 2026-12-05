@@ -546,7 +546,7 @@ function readSaveSlots(){
  try{
   const raw=readLocalStorage(SAVE_LIBRARY_KEY);let slots=raw?JSON.parse(raw):[];
   if(!Array.isArray(slots))slots=[];
-  slots=slots.slice(0,12).map((slot,i)=>({id:slot?.id||'slot-'+(i+1),name:typeof slot?.name==='string'?slot.name:'Emplacement '+(i+1),savedAt:slot?.savedAt||null,data:slot?.data&&typeof slot.data==='object'?slot.data:null}));
+  slots=slots.slice(0,12).map((slot,i)=>({id:slot?.id||'slot-'+(i+1),name:typeof slot?.name==='string'?slot.name.slice(0,48):'Emplacement '+(i+1),savedAt:slot?.savedAt||null,data:slot?.data&&typeof slot.data==='object'?slot.data:null}));
   while(slots.length<6){const i=slots.length;slots.push({id:'slot-'+(i+1),name:'Emplacement '+(i+1),savedAt:null,data:null})}
   if(!raw){const legacy=readLocalStorage('juju-world-save-v1');if(legacy){try{const data=JSON.parse(legacy);if(data?.player){slots[0].data=data;slots[0].savedAt=data.savedAt||new Date().toISOString()}}catch{}}}
   return slots;
@@ -559,15 +559,15 @@ function renderSaveSlots(){
 }
 function openSaveLibrary(){renderSaveSlots();document.getElementById('saveLibraryModal').classList.add('open')}
 function saveIntoSlot(index){
- const slots=readSaveSlots();if(index<0||index>=slots.length)return;
+ const slots=readSaveSlots();if(index<0||index>=slots.length)return false;
  const data=captureGameSnapshot();slots[index].data=data;slots[index].savedAt=data.savedAt;
- if(!writeSaveSlots(slots)){document.getElementById('saveLibraryFeedback').textContent='Stockage local indisponible.';return}
+ if(!writeSaveSlots(slots)){document.getElementById('saveLibraryFeedback').textContent='Stockage local indisponible.';return false}
  writeLocalStorage('juju-world-save-v1',JSON.stringify(data));
- document.getElementById('saveLibraryFeedback').textContent='Partie sauvegardée dans '+slots[index].name+'.';renderSaveSlots();
+ document.getElementById('saveLibraryFeedback').textContent='Partie sauvegardée dans '+slots[index].name+'.';renderSaveSlots();return true;
 }
 function saveLocalGame(){
  const slots=readSaveSlots();let index=slots.findIndex(s=>s.data);if(index<0)index=0;
- saveIntoSlot(index);showHomeNotice('Partie sauvegardée sur cet appareil.');
+ const saved=saveIntoSlot(index);showHomeNotice(saved?'Partie sauvegardée sur cet appareil.':'Impossible de sauvegarder : stockage local indisponible.');
 }
 function restoreInteriorVisited(value){return Array.isArray(value)?value.filter(v=>typeof v==='string'&&/^\d+,\d+$/.test(v)).slice(-12):[]}
 function isValidGeoPoint(value){return !!value&&Number.isFinite(value.lat)&&Number.isFinite(value.lng)&&value.lat>=-90&&value.lat<=90&&value.lng>=-180&&value.lng<=180}
@@ -602,7 +602,7 @@ document.getElementById('exportSaves').addEventListener('click',()=>{
 });
 document.getElementById('importSaves').addEventListener('click',()=>document.getElementById('importSavesFile').click());
 document.getElementById('importSavesFile').addEventListener('change',async e=>{
- const file=e.target.files?.[0];if(!file)return;try{const payload=JSON.parse(await file.text());if(payload?.format!=='juju-world-backup'||!Array.isArray(payload.slots))throw Error('Invalid backup');
+ const file=e.target.files?.[0];if(!file)return;try{if(file.size>5*1024*1024)throw Error('Backup too large');const payload=JSON.parse(await file.text());if(payload?.format!=='juju-world-backup'||!Array.isArray(payload.slots))throw Error('Invalid backup');
  const slots=payload.slots.slice(0,12).map((slot,i)=>({id:slot?.id||'slot-'+(i+1),name:typeof slot?.name==='string'?slot.name:'Emplacement '+(i+1),savedAt:slot?.savedAt||null,data:slot?.data&&typeof slot.data==='object'?slot.data:null}));
  while(slots.length<6)slots.push({id:'slot-'+(slots.length+1),name:'Emplacement '+(slots.length+1),savedAt:null,data:null});
  if(!writeSaveSlots(slots))throw Error('Storage unavailable');renderSaveSlots();document.getElementById('saveLibraryFeedback').textContent='Sauvegardes importées.';}catch{document.getElementById('saveLibraryFeedback').textContent='Fichier de sauvegarde invalide.'}e.target.value='';
@@ -618,8 +618,8 @@ setInterval(()=>{
  if(!document.body.classList.contains('game-active')||readLocalStorage('juju-autosave')==='false')return;
  const slots=readSaveSlots();let index=Math.max(0,Math.min(slots.length-1,activeSaveSlot));
  const data=captureGameSnapshot();slots[index].data=data;slots[index].savedAt=data.savedAt;
- writeSaveSlots(slots);writeLocalStorage('juju-world-save-v1',JSON.stringify(data));
-},5000);
+ writeSaveSlots(slots);
+},15000);
 document.getElementById('autoSaveToggle').checked=readLocalStorage('juju-autosave')!=='false';
 document.getElementById('autoSaveToggle').addEventListener('change',e=>{if(!writeLocalStorage('juju-autosave',String(e.target.checked)))showHomeNotice('Stockage indisponible : préférence non enregistrée.')});
 window.addEventListener('beforeunload',()=>{if(readLocalStorage('juju-autosave')!=='false'&&document.body.classList.contains('game-active')){const snapshot={version:1,savedAt:new Date().toISOString(),player:{lat:player.lat,lng:player.lng},zoneCenter:{lat:zoneCenter.lat,lng:zoneCenter.lng},bots:snapshotBots(),loot:loot.map(o=>({lat:o.pos.lat,lng:o.pos.lng,type:o.type||'bandage'})),health,inventory,eliminations,zoneRadius,countdown,equipment,selectedSlot,waypoint:waypoint?{lat:waypoint.lat,lng:waypoint.lng}:null};try{localStorage.setItem('juju-world-save-v1',JSON.stringify(snapshot))}catch{}}});
