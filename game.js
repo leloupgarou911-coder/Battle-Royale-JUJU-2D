@@ -580,7 +580,7 @@ function applyGameSnapshot(s){
  health=Math.max(0,Math.min(100,s.health??100));hydration=Math.max(0,Math.min(100,s.needs?.hydration??100));nutrition=Math.max(0,Math.min(100,s.needs?.nutrition??100));charge=Math.max(0,Math.min(100,s.needs?.charge??100));inventory=Math.max(0,s.inventory||0);
  equipment=Array.isArray(s.equipment)?s.equipment.slice(0,8).map(item=>Object.prototype.hasOwnProperty.call(itemCatalog,item)?item:null):Array(8).fill(null);while(equipment.length<8)equipment.push(null);
  selectedSlot=Math.max(0,Math.min(7,s.selectedSlot||0));waypoint=s.waypoint?L.latLng(s.waypoint.lat,s.waypoint.lng):null;eliminations=s.eliminations||0;
- updateInventoryUI();zoneRadius=s.zoneRadius||2500;countdown=s.countdown||120;map.setView(player,17);document.body.classList.remove('home-active');document.body.classList.add('game-active');
+ updateInventoryUI();zoneRadius=s.zoneRadius??2500;countdown=s.countdown??120;map.setView(player,17);document.body.classList.remove('home-active');document.body.classList.add('game-active');
  document.getElementById('kills').textContent=eliminations;document.getElementById('players').textContent=bots.length+1;updateHealth();makeZone();worldLoaded=false;lastQuery='';
  requestAnimationFrame(()=>{if(document.body.classList.contains('game-active')){loadWorld();loadElevation()}});
  gameEnded=false;render();scheduleGameLoop();showHomeNotice('Sauvegarde chargée.');
