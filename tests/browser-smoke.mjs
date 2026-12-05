@@ -717,6 +717,16 @@ try {
   });
   assert.equal(distantWaypointCullCheck,0,'A waypoint outside the minimap range must not be projected or draw an off-map route');
 
+  const vehicleRenderBufferCheck = await page.evaluate(() => {
+    const previousVehicles=vehiclePoints;
+    vehiclePoints=[{pos:map.getCenter()}];
+    const first=collectVisibleVehicles(map.getBounds()),buffer=first,entry=first[0];
+    const second=collectVisibleVehicles(map.getBounds());
+    vehiclePoints=previousVehicles;
+    return {sameArray:first===second,sameEntry:second[0]===entry,count:second.length,stableBuffer:buffer===visibleVehicleScratch};
+  });
+  assert.deepEqual(vehicleRenderBufferCheck,{sameArray:true,sameEntry:true,count:1,stableBuffer:true},'Visible vehicle collection should reuse its array and entry objects between frames');
+
   const nearbySearchCullCheck = await page.evaluate(() => {
     const previousLoot=loot,previousDistance=distance;
     let distanceCalls=0;
