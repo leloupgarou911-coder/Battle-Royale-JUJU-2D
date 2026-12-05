@@ -643,6 +643,30 @@ try {
     supplies: { water: 0, food: 0, battery: 0, bandage: 0 }
   }, 'Bots should automatically consume supplies when their needs fall below thresholds');
   await page.screenshot({ path: 'juju-world-visual-check.png', fullPage: false });
+
+  // Intermediate desktop widths must keep the top bar, side panels and bottom actions inside the viewport.
+  await page.setViewportSize({width:900,height:720});
+  const intermediateHud = await page.evaluate(() => {
+    const rect = selector => {
+      const element=document.querySelector(selector);
+      if(!element) return null;
+      const box=element.getBoundingClientRect();
+      return {left:box.left,right:box.right,top:box.top,bottom:box.bottom,width:box.width,height:box.height};
+    };
+    const bottom=rect('.bottom-hud');
+    const visibleBottomChildren=[...document.querySelectorAll('.bottom-hud > *')]
+      .filter(element=>getComputedStyle(element).display!=='none')
+      .map(element=>({name:element.className||element.id,left:element.getBoundingClientRect().left,right:element.getBoundingClientRect().right}));
+    return {top:rect('.topbar'),left:rect('.left-panel'),right:rect('.right-panel'),bottom,visibleBottomChildren};
+  });
+  assert.ok(intermediateHud.left.right < intermediateHud.right.left,'Side panels must remain separated at 900px width');
+  assert.ok(intermediateHud.top.bottom <= intermediateHud.left.top,'The top bar must not overlap the side panels');
+  assert.ok(intermediateHud.left.bottom <= intermediateHud.bottom.top,'The left panel must not cover the bottom HUD');
+  assert.ok(intermediateHud.right.bottom <= intermediateHud.bottom.top,'The right panel must not cover the bottom HUD');
+  assert.ok(intermediateHud.visibleBottomChildren.every(item=>item.left>=intermediateHud.bottom.left-1&&item.right<=intermediateHud.bottom.right+1),
+    'Every visible bottom HUD action must stay inside the HUD at intermediate desktop width');
+  await page.setViewportSize({width:1365,height:900});
+  console.log('PASS: intermediate desktop HUD layout',JSON.stringify(intermediateHud));
   console.log('VISUAL FIXTURE COUNTS:', JSON.stringify(visualCounts));
 
   assert.deepEqual(pageErrors, [], `Unexpected browser errors: ${pageErrors.join('; ')}`);
