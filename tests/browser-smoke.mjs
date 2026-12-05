@@ -744,6 +744,18 @@ try {
   });
   assert.deepEqual(dynamicMarkerProjectionCacheCheck,{calls:2,reusedEntry:true,refreshedPoint:true},'Loot and bot markers should reuse their projected screen point until the map projection changes');
 
+  const snapshotBoundsCheck = await page.evaluate(() => {
+    const previous={bots,loot,buildingDoorStates};
+    bots=Array.from({length:125},(_,i)=>({pos:L.latLng(35+i*.00001,0),personality:'scout'}));
+    loot=Array.from({length:3010},(_,i)=>({pos:L.latLng(35+i*.00001,0),type:'water'}));
+    buildingDoorStates=Object.fromEntries(Array.from({length:510},(_,i)=>['way:'+String(i+1),false]));
+    const snapshot=captureGameSnapshot();
+    const result={bots:snapshot.bots.length,loot:snapshot.loot.length,doors:Object.keys(snapshot.buildingDoorStates).length};
+    bots=previous.bots;loot=previous.loot;buildingDoorStates=previous.buildingDoorStates;
+    return result;
+  });
+  assert.deepEqual(snapshotBoundsCheck,{bots:120,loot:3000,doors:500},'Save snapshots must cap collections to the same safe limits used during restoration');
+
   const promptDomWriteCheck = await page.evaluate(() => {
     const el=document.getElementById('interactionPrompt');
     let proto=el,descriptor=null;
