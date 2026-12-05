@@ -283,6 +283,38 @@ try {
   });
   assert.deepEqual(zeroTimerRestore, { countdown: 0, zoneRadius: 0 }, 'Save restoration must preserve meaningful zero values rather than replacing them with defaults');
 
+  // Imported saves must reject impossible coordinates and ignore invalid optional points.
+  const geographicSaveValidation = await page.evaluate(() => {
+    const snapshot = captureGameSnapshot();
+    const expectedBots = snapshot.bots.length;
+    const expectedLoot = snapshot.loot.length;
+    snapshot.zoneCenter = { lat: 999, lng: 999 };
+    snapshot.bots.push({ lat: 999, lng: 999, score: 5 });
+    snapshot.loot.push({ lat: 999, lng: 999, type: 'water' });
+    snapshot.waypoint = { lat: 999, lng: 999 };
+    applyGameSnapshot(snapshot);
+    let invalidPlayerRejected = false;
+    try { applyGameSnapshot({ player: { lat: 999, lng: 0 } }); } catch { invalidPlayerRejected = true; }
+    return {
+      bots: bots.length,
+      loot: loot.length,
+      expectedBots,
+      expectedLoot,
+      zoneCenterMatchesPlayer: Math.abs(zoneCenter.lat-player.lat)<1e-10 && Math.abs(zoneCenter.lng-player.lng)<1e-10,
+      waypointCleared: waypoint === null,
+      invalidPlayerRejected
+    };
+  });
+  assert.deepEqual(geographicSaveValidation, {
+    bots: geographicSaveValidation.expectedBots,
+    loot: geographicSaveValidation.expectedLoot,
+    expectedBots: geographicSaveValidation.expectedBots,
+    expectedLoot: geographicSaveValidation.expectedLoot,
+    zoneCenterMatchesPlayer: true,
+    waypointCleared: true,
+    invalidPlayerRejected: true
+  }, 'Save loading must validate geographic ranges and safely discard malformed optional coordinates');
+
   // Corrupt entries must be normalized instead of crashing the renderer.
   await page.evaluate(() => {
     const slots = JSON.parse(localStorage.getItem('juju-world-saves-v2'));
