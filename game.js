@@ -35,7 +35,7 @@ const projectedGeometryCache=new WeakMap();const projectedCoordinateCache=new We
 map.on('move zoom resize',()=>{projectionRevision++});
 function projectGeometry(coords){let cached=projectedGeometryCache.get(coords);if(cached&&cached.revision===projectionRevision)return cached.points;const points=coords.map(v=>project(L.latLng(v[0],v[1])));projectedGeometryCache.set(coords,{revision:projectionRevision,points,info:null,bounds:null});return points}
 function projectedGeometryBounds(coords){projectGeometry(coords);const cached=projectedGeometryCache.get(coords);if(cached.bounds)return cached.bounds;let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const p of cached.points){if(p.x<minX)minX=p.x;if(p.x>maxX)maxX=p.x;if(p.y<minY)minY=p.y;if(p.y>maxY)maxY=p.y}cached.bounds={minX,maxX,minY,maxY};return cached.bounds}
-function projectedGeometryInfo(coords){projectGeometry(coords);const cached=projectedGeometryCache.get(coords);if(cached.info)return cached.info;const pts=cached.points,n=pts.length;let x=0,y=0,longest=-1,entranceEdge=-1;const top=new Array(n),edgeLengths=new Array(n);for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n],length=Math.hypot(q.x-p.x,q.y-p.y);x+=p.x;y+=p.y;top[i]={x:p.x,y:p.y};edgeLengths[i]=length;if(length>longest){longest=length;entranceEdge=i}}cached.info={center:{x:x/n,y:y/n},top,edgeLengths,entranceEdge};return cached.info}
+function projectedGeometryInfo(coords){projectGeometry(coords);const cached=projectedGeometryCache.get(coords);if(cached.info)return cached.info;const pts=cached.points,n=pts.length;let x=0,y=0,longest=-1,entranceEdge=-1;const top=new Array(n),roofTop=new Array(n),edgeLengths=new Array(n);for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n],length=Math.hypot(q.x-p.x,q.y-p.y);x+=p.x;y+=p.y;top[i]={x:p.x,y:p.y};roofTop[i]={x:p.x,y:p.y};edgeLengths[i]=length;if(length>longest){longest=length;entranceEdge=i}}cached.info={center:{x:x/n,y:y/n},top,roofTop,edgeLengths,entranceEdge};return cached.info}
 // Stable OSM node records keep their Leaflet coordinate and screen point between frames.
 function projectCoordinate(coord){let cached=projectedCoordinateCache.get(coord);if(!cached){const lat=Array.isArray(coord)?coord[0]:coord.lat,lon=Array.isArray(coord)?coord[1]:(coord.lon??coord.lng);cached={location:L.latLng(lat,lon),revision:-1,point:null};projectedCoordinateCache.set(coord,cached)}if(cached.revision!==projectionRevision){cached.point=project(cached.location);cached.revision=projectionRevision}return cached}
 const treeRenderInfoCache=new WeakMap();
@@ -122,22 +122,22 @@ function drawBuilding(poly,index){
   // A procedural ground-floor entrance is placed on the longest facade edge (street orientation is not available in OSM data).
   if(i===entranceEdge&&edgeLen>10){const t=.5,wx=p.x+(q.x-p.x)*t+dx*.12,wy=p.y+(q.y-p.y)*t+dy*.12,doorW=Math.max(3,Math.min(6,edgeLen*.13)),doorH=Math.max(6,Math.min(11,h*.48));ctx.fillStyle='rgba(22,30,32,.55)';ctx.fillRect(wx-doorW/2-1,wy-doorH+2,doorW+2,doorH+2);ctx.fillStyle=buildingDoorIsOpen(index)?(variant%2?'#654b3c':'#795b43'):'#49352f';ctx.fillRect(wx-doorW/2,wy-doorH,doorW,doorH);if(!buildingDoorIsOpen(index)){ctx.strokeStyle='#e6c77c';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(wx-doorW*.35,wy-doorH*.55);ctx.lineTo(wx+doorW*.35,wy-doorH*.55);ctx.stroke()}ctx.strokeStyle='#d4c3a1';ctx.lineWidth=.8;ctx.strokeRect(wx-doorW/2,wy-doorH,doorW,doorH);ctx.fillStyle='#e6c77c';ctx.beginPath();ctx.arc(wx+doorW*.28,wy-doorH*.45,.8,0,Math.PI*2);ctx.fill();ctx.fillStyle=mapStyle==='cyber'?'#43d9dc':'#c6b28c';ctx.fillRect(wx-doorW*.72,wy-doorH-1,doorW*1.44,1.5);}
  }
- const top=projectedInfo.top.map(p=>({x:p.x+dx,y:p.y+dy}));ctx.beginPath();top.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
- (meta.holes||[]).forEach(hole=>{const holePoints=projectGeometry(hole);holePoints.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x+dx,p.y+dy);else ctx.lineTo(p.x+dx,p.y+dy)});ctx.closePath()});
+ const top=projectedInfo.roofTop,baseTop=projectedInfo.top;for(let i=0;i<top.length;i++){top[i].x=baseTop[i].x+dx;top[i].y=baseTop[i].y+dy}ctx.beginPath();for(let i=0;i<top.length;i++){const p=top[i];if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}ctx.closePath();
+ const holes=meta.holes||[];for(let h=0;h<holes.length;h++){const holePoints=projectGeometry(holes[h]);for(let j=0;j<holePoints.length;j++){const p=holePoints[j];if(j===0)ctx.moveTo(p.x+dx,p.y+dy);else ctx.lineTo(p.x+dx,p.y+dy)}ctx.closePath()}
  ctx.fillStyle=roofColour;ctx.strokeStyle='#d0d2c7';ctx.lineWidth=1.2;ctx.fill('evenodd');ctx.stroke();
  // Roof silhouettes: flat parapets, ridge lines and hip diagonals are kept inside the real footprint.
  const shape=String(tags['roof:shape']||(['house','detached','residential'].includes(tags.building)?(variant%3===0?'gabled':variant%3===1?'hipped':'flat'):(variant%4===0?'hipped':'flat'))).toLowerCase();
- ctx.save();ctx.beginPath();top.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.clip();
+ ctx.save();ctx.beginPath();for(let i=0;i<top.length;i++){const p=top[i];if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}ctx.closePath();ctx.clip();
  ctx.strokeStyle='rgba(38,49,48,.48)';ctx.lineWidth=1.5;
  if(shape==='gabled'||shape==='hipped'||shape==='pyramidal'||shape==='dome'){
   const left=top[0],right=top[Math.floor(top.length/2)]||top[0],ridgeA={x:(left.x+right.x)/2-(right.y-left.y)*.12,y:(left.y+right.y)/2+(right.x-left.x)*.12},ridgeB={x:(left.x+right.x)/2+(right.y-left.y)*.12,y:(left.y+right.y)/2-(right.x-left.x)*.12};
   ctx.beginPath();ctx.moveTo(ridgeA.x,ridgeA.y);ctx.lineTo(ridgeB.x,ridgeB.y);ctx.stroke();
-  if(shape==='hipped'||shape==='pyramidal'){ctx.beginPath();ctx.moveTo(center.x+dx,center.y+dy);top.forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke()}
+  if(shape==='hipped'||shape==='pyramidal'){ctx.beginPath();ctx.moveTo(center.x+dx,center.y+dy);for(let i=0;i<top.length;i++)ctx.lineTo(top[i].x,top[i].y);ctx.stroke()}
  }else if(shape==='shed'){ctx.strokeStyle='rgba(255,255,255,.22)';for(let k=1;k<4;k++){ctx.beginPath();ctx.moveTo(center.x+dx-16,center.y+dy-10+k*5);ctx.lineTo(center.x+dx+16,center.y+dy-10+k*5);ctx.stroke()}}
  if(shape==='flat'){ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=2;ctx.strokeRect(center.x+dx-5,center.y+dy-4,10,8)}
  ctx.restore();
  // Roof fixtures vary by building use while remaining inside the mapped roof footprint.
- ctx.save();ctx.beginPath();top.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.clip();
+ ctx.save();ctx.beginPath();for(let i=0;i<top.length;i++){const p=top[i];if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)}ctx.closePath();ctx.clip();
  const buildingKind=String(tags.building||meta.type||'').toLowerCase();
  if(['industrial','warehouse','factory','office','commercial','retail'].includes(buildingKind)){
   for(let unit=0;unit<2;unit++){
