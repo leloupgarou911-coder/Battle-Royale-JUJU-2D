@@ -710,7 +710,7 @@ try {
     let lookups=0;
     nearestBuildingEntrance=(...args)=>{lookups++;return previousNearest(...args)};
     vehiclePoints=[];streetFurniturePoints=[];
-    updateInteractionPrompt(-1,{index:0,distance:10,position:player});
+    updateInteractionPrompt(-1,null);
     nearestBuildingEntrance=previousNearest;vehiclePoints=previousVehicles;streetFurniturePoints=previousFurniture;
     return lookups;
   });
