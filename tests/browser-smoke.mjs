@@ -691,6 +691,20 @@ try {
   }, 'Bots should automatically consume supplies when their needs fall below thresholds');
   await page.screenshot({ path: 'juju-world-visual-check.png', fullPage: false });
 
+  const miniMapCullCheck = await page.evaluate(() => {
+    const previousBots=bots,previousLoot=loot,previousWaypoint=waypoint,previousLocal=local,previousDraw=miniMapLastDraw;
+    let localCalls=0;
+    local=(...args)=>{localCalls++;return previousLocal(...args)};
+    bots=[{pos:offset(player,100,0)},{pos:offset(player,1200,0)}];
+    loot=[{pos:offset(player,150,0),type:'water'},{pos:offset(player,1500,0),type:'food'}];
+    waypoint=null;
+    miniMapLastDraw=-Infinity;
+    drawMiniMap();
+    bots=previousBots;loot=previousLoot;waypoint=previousWaypoint;local=previousLocal;miniMapLastDraw=previousDraw;
+    return localCalls;
+  });
+  assert.equal(miniMapCullCheck,2,'The minimap should project only nearby bot and loot markers, skipping distant objects before local-coordinate conversion');
+
   // Intermediate desktop widths must keep the top bar, side panels and bottom actions inside the viewport.
   await page.setViewportSize({width:900,height:720});
   const intermediateHud = await page.evaluate(() => {
