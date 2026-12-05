@@ -705,6 +705,19 @@ try {
   });
   assert.equal(miniMapCullCheck,2,'The minimap should project only nearby bot and loot markers, skipping distant objects before local-coordinate conversion');
 
+  const dynamicMarkerProjectionCacheCheck = await page.evaluate(() => {
+    const previousProject=project,previousRevision=projectionRevision;
+    let calls=0;
+    project=(...args)=>{calls++;return previousProject(...args)};
+    const marker=L.latLng(player.lat+0.0001,player.lng+0.0001);
+    const first=projectCoordinate(marker),sameRevision=projectCoordinate(marker);
+    projectionRevision++;
+    const nextRevision=projectCoordinate(marker);
+    project=previousProject;projectionRevision=previousRevision;
+    return {calls,reusedEntry:first===sameRevision&&sameRevision===nextRevision,refreshedPoint:nextRevision.point!==null};
+  });
+  assert.deepEqual(dynamicMarkerProjectionCacheCheck,{calls:2,reusedEntry:true,refreshedPoint:true},'Loot and bot markers should reuse their projected screen point until the map projection changes');
+
   const vehicleRenderBufferCheck = await page.evaluate(() => {
     const previousVehicles=vehiclePoints;
     vehiclePoints=[{pos:map.getCenter()}];
