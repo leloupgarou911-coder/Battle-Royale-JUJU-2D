@@ -558,7 +558,7 @@ function readSaveSlots(){
   return slots;
  }catch{return Array.from({length:6},(_,i)=>({id:'slot-'+(i+1),name:'Emplacement '+(i+1),savedAt:null,data:null}))}
 }
-function writeSaveSlots(slots){return writeLocalStorage(SAVE_LIBRARY_KEY,JSON.stringify(slots))}
+function writeSaveSlots(slots){const serialized=JSON.stringify(slots);if(readLocalStorage(SAVE_LIBRARY_KEY)===serialized)return true;return writeLocalStorage(SAVE_LIBRARY_KEY,serialized)}
 function renderSaveSlots(){
  const host=document.getElementById('saveSlots');if(!host)return;const slots=readSaveSlots();
  host.innerHTML=slots.map((slot,i)=>'<article class="save-slot" data-slot-index="'+i+'"><div class="save-slot-info"><strong>'+slot.name.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</strong><small>'+(slot.data?'Sauvegarde · '+new Date(slot.savedAt||slot.data.savedAt||Date.now()).toLocaleString():'Vide')+'</small></div><div class="save-slot-actions">'+(slot.data?'<button type="button" data-save-action="load">Charger</button>':'<button type="button" data-save-action="save">Sauvegarder ici</button>')+(slot.data?'<button type="button" data-save-action="save">Remplacer</button><button type="button" data-save-action="delete">Supprimer</button>':'')+'</div></article>').join('');
