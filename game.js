@@ -104,7 +104,7 @@ function drawBuilding(poly,index){
   // A procedural ground-floor entrance is placed on the longest facade edge (street orientation is not available in OSM data).
   if(i===entranceEdge&&edgeLen>10){const t=.5,wx=p.x+(q.x-p.x)*t+dx*.12,wy=p.y+(q.y-p.y)*t+dy*.12,doorW=Math.max(3,Math.min(6,edgeLen*.13)),doorH=Math.max(6,Math.min(11,h*.48));ctx.fillStyle='rgba(22,30,32,.55)';ctx.fillRect(wx-doorW/2-1,wy-doorH+2,doorW+2,doorH+2);ctx.fillStyle=buildingDoorIsOpen(index)?(variant%2?'#654b3c':'#795b43'):'#49352f';ctx.fillRect(wx-doorW/2,wy-doorH,doorW,doorH);if(!buildingDoorIsOpen(index)){ctx.strokeStyle='#e6c77c';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(wx-doorW*.35,wy-doorH*.55);ctx.lineTo(wx+doorW*.35,wy-doorH*.55);ctx.stroke()}ctx.strokeStyle='#d4c3a1';ctx.lineWidth=.8;ctx.strokeRect(wx-doorW/2,wy-doorH,doorW,doorH);ctx.fillStyle='#e6c77c';ctx.beginPath();ctx.arc(wx+doorW*.28,wy-doorH*.45,.8,0,Math.PI*2);ctx.fill();ctx.fillStyle=mapStyle==='cyber'?'#43d9dc':'#c6b28c';ctx.fillRect(wx-doorW*.72,wy-doorH-1,doorW*1.44,1.5);}
  }
- const top=projectedInfo.top;for(const p of top){p.x+=dx;p.y+=dy}ctx.beginPath();top.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+ const top=projectedInfo.top.map(p=>({x:p.x+dx,y:p.y+dy}));ctx.beginPath();top.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
  (meta.holes||[]).forEach(hole=>{const holePoints=projectGeometry(hole);holePoints.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x+dx,p.y+dy);else ctx.lineTo(p.x+dx,p.y+dy)});ctx.closePath()});
  ctx.fillStyle=roofColour;ctx.strokeStyle='#d0d2c7';ctx.lineWidth=1.2;ctx.fill('evenodd');ctx.stroke();
  // Roof silhouettes: flat parapets, ridge lines and hip diagonals are kept inside the real footprint.
