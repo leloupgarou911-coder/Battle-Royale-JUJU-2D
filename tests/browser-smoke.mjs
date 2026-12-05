@@ -99,6 +99,10 @@ try {
   assert.equal(await page.locator('#confirmEarthLocation').isEnabled(),true);
   assert.match(await page.locator('#earthCoordinates').textContent(),/36.7525.*3.0420/);
   await page.locator('#earthSearchInput').fill('Oran, Algeria');
+  // Keyboard gameplay shortcuts must never cancel normal text entry in the location search.
+  await page.locator('#earthSearchInput').fill('');
+  await page.locator('#earthSearchInput').pressSequentially('Oran, Algeria');
+  assert.equal(await page.locator('#earthSearchInput').inputValue(),'Oran, Algeria','Typing in the location search must remain usable while gameplay keyboard listeners are installed');
   await page.locator('#earthSearchForm').evaluate(form=>form.requestSubmit());
   await page.locator('#earthSearchResults button').first().waitFor({state:'visible'});
   await page.locator('#earthSearchResults button').first().click();
