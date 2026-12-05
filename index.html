@@ -31,19 +31,53 @@
 <div class="game-over" id="gameOver"><div class="game-over-card"><h2>PARTIE TERMINÉE</h2><p id="gameOverText"></p><p id="matchStats" class="match-stats"></p><div id="matchRanking" class="match-ranking"></div><button id="restart">Rejouer</button></div></div>
 <script>
 (async function bootJuju(){
+  const notice=document.getElementById("homeNotice");
   const sources=["https://unpkg.com/leaflet@1.9.4/dist/leaflet.js","https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"];
   const css=document.getElementById("leafletCss");
-  css.addEventListener("error",()=>{const fallback=document.createElement("link");fallback.rel="stylesheet";fallback.href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css";document.head.append(fallback);},{once:true});
-  function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=()=>resolve();s.onerror=()=>{s.remove();reject(new Error("Leaflet CDN unavailable: "+src));};document.head.append(s);});}
-  let loaded=false;
-  for(const src of sources){try{await loadScript(src);if(window.L&&typeof window.L.map==="function"){loaded=true;break;}}catch(error){console.warn(error.message);}}
-  if(!loaded){
-    const message="Le moteur cartographique Leaflet n’a pas pu être chargé. Vérifie ta connexion ou réessaie plus tard. / Leaflet could not load. Check your connection and try again.";
-    const notice=document.getElementById("homeNotice");notice.textContent=message;notice.classList.add("show");
-    ["playBtn","savesBtn","settingsBtn","profileBtn"].forEach(id=>document.getElementById(id)?.addEventListener("click",()=>{notice.textContent=message;notice.classList.add("show");}));
-    return;
+  if(css&&!css.dataset.fallbackBound){
+    css.dataset.fallbackBound="1";
+    css.addEventListener("error",()=>{
+      if(document.querySelector('link[data-leaflet-fallback]'))return;
+      const fallback=document.createElement("link");fallback.rel="stylesheet";fallback.href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css";fallback.dataset.leafletFallback="1";document.head.append(fallback);
+    },{once:true});
   }
-  const game=document.createElement("script");game.src="game.js";game.onload=()=>{const progression=document.createElement("script");progression.src="progression.js";document.body.append(progression);};document.body.append(game);
+  function showBootError(message,retry){
+    notice.replaceChildren(document.createTextNode(message+" "));
+    const button=document.createElement("button");button.type="button";button.textContent="Réessayer / Retry";button.className="boot-retry";
+    button.addEventListener("click",async()=>{button.disabled=true;button.textContent="Chargement…";try{await retry();}catch(error){console.error(error);showBootError("Le chargement a échoué. Vérifie ta connexion puis réessaie. / Loading failed. Check your connection and retry.",retry);}});
+    notice.append(button);notice.classList.add("show");
+  }
+  function loadScript(src){
+    return new Promise((resolve,reject)=>{
+      const script=document.createElement("script");script.src=src;script.async=false;
+      script.onload=()=>resolve(script);
+      script.onerror=()=>{script.remove();reject(new Error("Impossible de charger "+src));};
+      document.body.append(script);
+    });
+  }
+  async function loadGame(){
+    try{await loadScript("game.js");}
+    catch(error){console.error(error);showBootError("Le jeu n’a pas pu être chargé. / The game could not be loaded.",loadGame);return;}
+    await loadProgression();
+  }
+  async function loadProgression(){
+    try{await loadScript("progression.js");notice.classList.remove("show");notice.replaceChildren();}
+    catch(error){console.error(error);showBootError("La progression et les sauvegardes n’ont pas pu être chargées. / Progression and saves could not be loaded.",loadProgression);}
+  }
+  async function boot(){
+    if(window.L&&typeof window.L.map==="function"){await loadGame();return;}
+    let loaded=false;
+    for(const src of sources){
+      try{await loadScript(src);if(window.L&&typeof window.L.map==="function"){loaded=true;break;}}
+      catch(error){console.warn(error.message);}
+    }
+    if(!loaded){
+      showBootError("Le moteur cartographique Leaflet est indisponible. Vérifie ta connexion. / The map engine is unavailable. Check your connection.",boot);
+      return;
+    }
+    await loadGame();
+  }
+  await boot();
 })();
 </script>
 </body></html>
