@@ -443,10 +443,11 @@ try {
       [35.69710,-0.63075],[35.69710,-0.63085],
       [35.69700,-0.63085]
     ]];
+    buildingPolys.push([[35.71000,-0.63085],[35.71000,-0.63075],[35.71010,-0.63075],[35.71010,-0.63085],[35.71000,-0.63085]]);
     buildingMeta = [{type:'maison',variant:0,levels:1}];
     interior = null;buildingDoorStates={};
     const entrance = nearestBuildingEntrance(24);
-    const near = !!entrance && entrance.distance < 24;
+    const near = !!entrance && entrance.index===0 && entrance.distance < 24;
     const initiallyOpen = buildingDoorIsOpen(0);
     interactBuildingDoor();
     const closed = !buildingDoorIsOpen(0);
