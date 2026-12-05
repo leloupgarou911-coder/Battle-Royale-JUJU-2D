@@ -746,7 +746,9 @@ try {
 
   const promptDomWriteCheck = await page.evaluate(() => {
     const el=document.getElementById('interactionPrompt');
-    const proto=Object.getPrototypeOf(el),descriptor=Object.getOwnPropertyDescriptor(proto,'textContent');
+    let proto=el,descriptor=null;
+    while(proto&&!descriptor){descriptor=Object.getOwnPropertyDescriptor(proto,'textContent');proto=Object.getPrototypeOf(proto)}
+    if(!descriptor)throw new Error('textContent descriptor not found');
     let textWrites=0,classWrites=0;
     Object.defineProperty(el,'textContent',{configurable:true,get(){return descriptor.get.call(this)},set(value){textWrites++;descriptor.set.call(this,value)}});
     const originalToggle=el.classList.toggle.bind(el.classList);
